@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Right Proper Colour Wheel: role-based colour palette generator with WCAG and APCA contrast</title>
+<meta name="description" content="Free colour palette generator that gives each colour a role: background, tones, text and accent. Contrast is fitted to WCAG 2 or APCA, saturation follows the 60-30-10 rule, and harmonies range from Coolors-style drift to complementary and triadic.">
+<link rel="canonical" href="https://lukfruit.github.io/right-proper-colour-wheel/">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#161616">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23F6F1EA'/%3E%3Cpath d='M16 2a14 14 0 0 1 0 28z' fill='%23312D27'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%235386F9'/%3E%3C/svg%3E">
+<link rel="alternate" type="text/plain" href="https://lukfruit.github.io/right-proper-colour-wheel/llms.txt" title="LLM-readable description">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Right Proper Colour Wheel">
+<meta property="og:description" content="Free colour palette generator that gives each colour a role: background, tones, text and accent. Contrast is fitted to WCAG 2 or APCA, saturation follows the 60-30-10 rule, and harmonies range from Coolors-style drift to complementary and triadic.">
+<meta property="og:url" content="https://lukfruit.github.io/right-proper-colour-wheel/">
+<meta property="og:image" content="https://lukfruit.github.io/right-proper-colour-wheel/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Right Proper Colour Wheel">
+<meta name="twitter:description" content="Free colour palette generator that gives each colour a role: background, tones, text and accent. Contrast is fitted to WCAG 2 or APCA, saturation follows the 60-30-10 rule, and harmonies range from Coolors-style drift to complementary and triadic.">
+<meta name="twitter:image" content="https://lukfruit.github.io/right-proper-colour-wheel/og.png">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Right Proper Colour Wheel","url":"https://lukfruit.github.io/right-proper-colour-wheel/","description":"Free colour palette generator that gives each colour a role: background, tones, text and accent. Contrast is fitted to WCAG 2 or APCA, saturation follows the 60-30-10 rule, and harmonies range from Coolors-style drift to complementary and triadic.","applicationCategory":"DesignApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"codeRepository":"https://github.com/Lukfruit/right-proper-colour-wheel","featureList":["Role-based palettes: background, tones, text and accent","Contrast fitted to WCAG 2 ratios or APCA Lc","Harmonies: drift, complementary, split complementary, analogous, triadic, rectangle, square, monochrome","Per-role saturation (60-30-10), tapering at extreme lightness, vibration avoidance","Lockable colours and Space-bar generation in fullscreen","Contrast matrix for every colour pair","Export as hex, CSS variables, OKLCH, SwiftUI or JSON","Palette and rule history, saved palettes"]}
+</script>
+<style>
+:root{--bg:#161616;--s1:#1e1e1e;--s2:#262626;--ln:#303030;--t1:#ededed;--t2:#a3a3a3;--t3:#6e6e6e;--hi:#ffffff}
+:root[data-bg=grey]{--bg:#777;--s1:#7f7f7f;--s2:#8a8a8a;--ln:#6a6a6a;--t1:#111;--t2:#262626;--t3:#3c3c3c;--hi:#000}
+:root[data-bg=light]{--bg:#f3f3f3;--s1:#fff;--s2:#ececec;--ln:#dedede;--t1:#141414;--t2:#5c5c5c;--t3:#8f8f8f;--hi:#000}
+*{box-sizing:border-box;min-width:0}
+html{color-scheme:dark}:root[data-bg=light]{color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--t1);font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 24px;border-bottom:1px solid var(--ln)}
+header h1{font-size:15px;font-weight:600;margin:0 auto 0 0;letter-spacing:-.01em}
+button,select,input[type=text]{font:inherit;color:var(--t1);background:var(--s2);border:1px solid var(--ln);border-radius:7px;height:32px;padding:0 12px;cursor:pointer}
+button:hover,select:hover{border-color:var(--t3)}
+button.primary{background:var(--t1);color:var(--bg);border-color:var(--t1);font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:7px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--t2);padding:0 10px}
+.seg button.on{background:var(--s2);color:var(--t1)}
+.lbl{font-size:12px;color:var(--t2)}
+main{max-width:1320px;margin:0 auto;padding:24px}
+.top{display:grid;grid-template-columns:minmax(300px,430px) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+.wheel{position:relative;aspect-ratio:1;touch-action:none}
+.wheel canvas{position:absolute;inset:0;width:100%;height:100%}
+#ov{cursor:grab}#ov.drag{cursor:grabbing}
+.hint{color:var(--t3);font-size:12px;margin-top:10px}
+.pal{display:flex;gap:6px;height:260px}
+.col{container-type:inline-size;flex:1;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:12px;border-radius:10px;cursor:pointer;position:relative;outline-offset:3px;transition:flex .2s ease}
+.col.sel{flex:1.35;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--hi)}
+.col .acts{display:flex;gap:4px;justify-content:flex-end}
+.col .acts .ib{opacity:0;transition:opacity .15s}
+.col:hover .acts .ib,.col.sel .acts .ib,.col .acts .ib.on{opacity:1}
+.ib{width:28px;height:28px;padding:0;display:grid;place-items:center;border-radius:6px;background:transparent;border:0;color:inherit}
+.ib:hover{background:rgba(127,127,127,.25)}
+.ib svg{width:16px;height:16px}
+.col .hx{font-size:15px;font-weight:600;letter-spacing:.02em}
+.col .meta{font-size:11px;opacity:.9;margin-top:2px}
+.col .warn{font-size:11px;margin-top:4px;opacity:.9}
+.role{font:600 11.5px/1 -apple-system,sans-serif;padding:0 5px 0 7px;height:22px;border-radius:5px;border:1px solid currentColor;margin-bottom:8px;color:inherit;background:transparent;opacity:.85;max-width:100%}
+.role:hover{opacity:1;border-color:currentColor}
+.role .sh{display:none}
+@container (max-width:110px){.role .lg{display:none}.role .sh{display:inline}.role svg{display:none}.role{font-size:11px;padding:0 5px}}
+.dd{display:inline-flex;align-items:center;justify-content:space-between;gap:6px;white-space:nowrap;overflow:hidden}
+.dd span{overflow:hidden;text-overflow:ellipsis}
+.dd svg{flex:none;width:9px;height:9px;opacity:.7}
+.menu{position:fixed;z-index:50;min-width:170px;max-height:340px;overflow:auto;background:var(--s1);border:1px solid var(--ln);border-radius:10px;padding:4px;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+.menu[hidden],.pop[hidden],#fs[hidden]{display:none}
+#fs{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;outline:none}
+.fsmain{position:relative;flex:1;display:flex;min-height:0;overflow:hidden}
+.fscols{flex:1;display:flex;min-height:0}
+.fspanel{position:fixed;left:0;top:0;bottom:0;width:min(360px,88vw);z-index:45;background:var(--s1);border-right:1px solid var(--ln);transform:translateX(-100%);transition:transform .22s ease,box-shadow .22s ease}
+.fspanel.open{transform:none;box-shadow:12px 0 32px rgba(0,0,0,.35)}
+.fspanel[hidden]{display:none}
+.pbody{display:flex;flex-direction:column;height:100%}
+/* the lip hangs off the panel's right edge, so it travels with the panel */
+.lip{position:absolute;left:100%;top:50%;transform:translateY(-50%);width:30px;height:112px;padding:0;border:1px solid var(--ln);border-left:0;border-radius:0 10px 10px 0;background:var(--s1);color:var(--t2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.lip:hover{color:var(--t1);border-color:var(--t3)}
+.lip svg{width:14px;height:14px;transform:rotate(90deg)}
+.lip span{writing-mode:vertical-rl;font-size:11.5px;letter-spacing:.04em}
+.lip{transition:transform .15s ease}
+.fspanel:not(.open) .lip:hover{transform:translate(3px,-50%);z-index:2}
+/* the closed tab runs on past the screen edge so the hover nudge never shows a gap behind it */
+.fspanel:not(.open) .lip::before{content:'';position:absolute;right:100%;top:-1px;bottom:-1px;width:12px;background:inherit;border:1px solid var(--ln);border-left:0;border-right:0}
+.fsph{display:flex;align-items:center;gap:8px;padding:14px 12px 10px 16px;border-bottom:1px solid var(--ln)}
+.fsph b{font-size:14px}.fsph .lbl{margin-right:auto}
+.hist.hv{flex-direction:column;align-items:stretch;overflow:visible;padding:0;gap:6px}
+.pscroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 12px 16px}
+.ph{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--t2);margin:14px 4px 8px}
+.ph span{text-transform:none;letter-spacing:0;font-weight:400;color:var(--t3);margin-left:6px}
+.saved.pv2{flex-direction:column;gap:6px}
+.saved.pv2 .sv{width:100%;padding:3px;border-color:transparent;background:none}
+.saved.pv2 .sv .m{flex:1;width:auto;height:42px}
+.saved.pv2 .empty{font-size:12.5px;padding:0 4px}
+.hist.hv .hi{width:100%}
+.hist.hv .hi .m{flex:1;width:auto;height:42px}
+.fscol{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px;padding:32px 10px;position:relative;transition:flex .2s ease}
+.fscol:hover{flex:1.15}
+.fscol .acts{position:absolute;top:18px;display:flex;gap:4px}
+.fscol .ib{opacity:0;transition:opacity .15s;width:36px;height:36px}
+.fsadd{flex:none;width:64px;height:auto;border:0;border-left:1px dashed var(--ln);border-radius:0;background:var(--s1);color:var(--t2);font-size:28px;padding:0}
+.fsadd:hover{color:var(--t1);background:var(--s2)}
+.fscol .ib svg{width:20px;height:20px}
+.fscol:hover .ib,.fscol .ib.on{opacity:1}
+.fscol{cursor:pointer}
+.fsbar .dd{height:40px;min-width:190px}
+.fscol .hx{font:600 clamp(15px,2.1vw,26px)/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.02em;background:transparent;border:0;color:inherit;height:auto;padding:6px 8px;border-radius:6px}
+.fscol .hx:hover{background:rgba(127,127,127,.2)}
+.fscol .rl{font-size:12px;opacity:.85}
+.fsbar{display:flex;align-items:center;gap:12px;padding:10px 14px;border-top:1px solid var(--ln);background:var(--s1)}
+.fsbar .primary{height:40px;padding:0 18px;flex:none}
+.fsbar kbd{font:11px ui-monospace,monospace;opacity:.7;margin-left:6px;padding:1px 5px;border:1px solid currentColor;border-radius:4px}
+.hist{display:flex;gap:8px;overflow-x:auto;flex:1;padding:6px 4px;align-items:center}
+.hi{flex:none;display:flex;align-items:center;gap:2px;padding:3px;border-radius:9px;border:1px solid transparent}
+.hi.cur{border-color:var(--t2)}
+.hi .m{display:flex;width:92px;height:30px;border-radius:6px;overflow:hidden;cursor:pointer;padding:0;border:0;background:none}
+.hi .m i{flex:1}
+.hi .pin{width:24px;height:24px;color:var(--t3)}
+.hi .pin.on{color:var(--t1)}
+.hi .pin svg{width:14px;height:14px}
+.histp{flex-wrap:wrap;overflow:visible}
+:root[data-bg=custom]{--s1:color-mix(in oklab,var(--bg),var(--t1) 6%);--s2:color-mix(in oklab,var(--bg),var(--t1) 11%);--ln:color-mix(in oklab,var(--bg),var(--t1) 20%);--t2:color-mix(in oklab,var(--t1) 72%,var(--bg));--t3:color-mix(in oklab,var(--t1) 52%,var(--bg))}
+:root[data-bg=custom][data-tone=dark]{--t1:#f2f2f2;--hi:#fff;color-scheme:dark}
+:root[data-bg=custom][data-tone=light]{--t1:#121212;--hi:#000;color-scheme:light}
+.pop{position:fixed;z-index:50;width:260px;background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:14px;box-shadow:0 12px 32px rgba(0,0,0,.4)}
+.pop .lbl{display:block;margin-bottom:8px}
+.pchips{display:flex;flex-wrap:wrap;gap:6px}
+.pchips button{width:30px;height:30px;padding:0;border-radius:7px;border:0;box-shadow:inset 0 0 0 1px rgba(127,127,127,.5)}
+.pchips button[aria-pressed=true]{box-shadow:0 0 0 2px var(--s1),0 0 0 4px var(--hi)}
+.prow{display:flex;gap:8px;align-items:center}
+.prow input{flex:1}
+.prow i{cursor:pointer;width:32px;height:32px;border-radius:7px;flex:none;box-shadow:inset 0 0 0 1px rgba(127,127,127,.5)}
+.pop small{display:block;color:var(--t2);font-size:12px;margin-top:10px}
+.menu .g{font-size:10.5px;color:var(--t3);padding:8px 10px 4px;text-transform:uppercase;letter-spacing:.06em}
+.menu button{display:flex;width:100%;height:30px;align-items:center;gap:9px;border:0;background:transparent;border-radius:6px;padding:0 10px;text-align:left;font-size:13px;color:var(--t1)}
+.menu button:hover,.menu button:focus-visible{background:var(--s2);outline:none}
+.menu button[aria-selected=true]{font-weight:600}
+.menu button[aria-selected=true]::after{content:"";margin-left:auto;width:8px;height:4px;border:solid var(--t2);border-width:0 0 1.5px 1.5px;transform:rotate(-45deg) translateY(-2px)}
+.menu i{width:12px;height:12px;border-radius:3px;flex:none;box-shadow:inset 0 0 0 1px rgba(127,127,127,.5)}
+.menu i.none{box-shadow:inset 0 0 0 1px var(--ln);background:repeating-linear-gradient(45deg,transparent 0 2px,var(--ln) 2px 3px)}
+.addc{width:44px;flex:none;height:auto;border-radius:10px;border:1px dashed var(--ln);background:transparent;color:var(--t2);font-size:22px;padding:0}
+.addc:hover{color:var(--t1);border-color:var(--t2)}
+.mock{border-radius:12px;padding:22px 24px 24px;overflow:hidden}
+.mnav{display:flex;align-items:center;gap:10px;margin-bottom:22px;font-size:13px}
+.mnav .logo{width:18px;height:18px;border-radius:5px}
+.mnav b{font-size:14px;margin-right:auto}
+.mnav a{text-decoration:none;padding-bottom:2px;border-bottom:2px solid transparent}
+.mock h3{font-size:28px;line-height:1.1;margin:0 0 10px;font-weight:650;letter-spacing:-.02em}
+.mock p{margin:0 0 16px;font-size:15px;max-width:58ch}
+.mock p a{text-decoration:underline;text-underline-offset:2px}
+.mock .b{display:inline-block;padding:9px 16px;border-radius:8px;font-weight:600;font-size:14px;margin:0 8px 0 0}
+.mock .b2{background:transparent;border:1.5px solid}
+.mcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:20px}
+.mcards div{border-radius:10px;padding:14px}
+.mcards small{display:block;font-size:12px}
+.mcards b{display:block;font-size:24px;font-weight:650;margin:2px 0 8px}
+.mcards i{display:block;height:5px;border-radius:3px}
+.mchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.mchips span{font-size:12px;font-weight:600;padding:5px 10px;border-radius:99px}
+.ed{margin-top:16px;display:grid;grid-template-columns:72px minmax(0,1fr) 54px;gap:12px 14px;align-items:center}
+.ed output{text-align:right;font-size:12px;color:var(--t2)}
+.ed .tag{font-size:10.5px;color:var(--t3);display:block}
+.edh{display:flex;gap:8px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.edh input{width:110px}
+.note{font-size:12px;color:var(--t2);margin-top:12px;min-height:18px}
+.addrow{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+input[type=range]{-webkit-appearance:none;appearance:none;height:22px;background:transparent;margin:0;width:100%}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--tr,var(--s2));box-shadow:inset 0 0 0 1px rgba(127,127,127,.25)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-3px;border-radius:50%;background:#fff;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45),0 2px 4px rgba(0,0,0,.35)}
+input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:var(--tr,var(--s2))}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+.rules{margin-top:22px;border-top:1px solid var(--ln)}
+#rbody .rules{margin-top:0;border-top:0}
+.rhist{display:flex;flex-direction:column;gap:2px}
+.rhi{display:flex;align-items:baseline;gap:10px;width:100%;height:auto;min-height:32px;padding:6px 8px;border:1px solid transparent;border-radius:7px;background:none;color:var(--t2);text-align:left;font-size:12.5px;line-height:1.35}
+.rhi:hover{background:var(--s2);color:var(--t1)}
+.rhi.cur{border-color:var(--ln);color:var(--t1)}
+.rhi span{flex:1}
+.rhi time{flex:none;font-size:11px;color:var(--t3)}
+.rhist .empty{font-size:12.5px;padding:0 4px;color:var(--t3)}
+#rbody .rule:last-child{border-bottom:0}
+.pbody[hidden]{display:none}
+/* folder tabs: nearly touching; the active one is cut from the same sheet as the panel, the other sits behind it */
+#lip{top:calc(50% - 55px)}#rlip{top:calc(50% + 55px)}
+.fspanel.open .lip{z-index:1;color:var(--t1);background:var(--s1);margin-left:-1px;padding-left:1px}
+.fspanel.open .lip[aria-selected=false]{z-index:0;width:27px;margin-left:0;padding-left:0;color:var(--t3);background:color-mix(in oklab,var(--s1),#000 28%);border-left:1px solid var(--ln);box-shadow:inset 7px 0 8px -6px rgba(0,0,0,.55)}
+.fspanel.open .lip[aria-selected=false]:hover{color:var(--t2)}
+.rule{padding:14px 0;border-bottom:1px solid var(--ln)}
+.rule .rh{display:flex;align-items:center;gap:10px}
+.rule .rh b{font-size:13px;font-weight:600}
+.rule .rd{font-size:12px;color:var(--t2);margin:4px 0 0 46px}
+.rule .rp{display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:8px 10px;align-items:center;margin:10px 0 0 46px}
+.rule .rp output{font-size:12px;color:var(--t2);text-align:right}
+.rule.off .rd,.rule.off .rp{opacity:.4}
+.rule.off .rp{pointer-events:none}
+.sw{position:relative;width:36px;height:20px;border-radius:10px;background:var(--s2);border:1px solid var(--ln);padding:0;flex:none}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--t3);transition:.15s}
+.sw[aria-checked=true]{background:var(--t1);border-color:var(--t1)}
+.sw[aria-checked=true]::after{left:18px;background:var(--bg)}
+.rp .dd{height:28px;padding:0 10px;font-size:12.5px;grid-column:span 2}
+.rp .metsw{grid-column:span 2;justify-self:start}
+.corner{position:fixed;right:14px;bottom:14px;z-index:30;display:flex;gap:2px;padding:3px;border:1px solid var(--ln);border-radius:9px;background:var(--s1);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.corner a{display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:6px;color:var(--t2);font-size:12.5px;text-decoration:none}
+.corner a:hover{background:var(--s2);color:var(--t1)}
+.corner svg{width:14px;height:14px}
+.rp .pend{grid-column:1/-1;font-size:12px;color:var(--t2);line-height:1.4}
+.rp .metsw button{height:26px;font-size:12.5px}
+section{margin-top:40px}
+h2{font-size:13px;font-weight:600;margin:0 0 14px;color:var(--t1)}
+.cx{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:960px){.cx{grid-template-columns:minmax(0,1fr)}}
+.mx{border-collapse:separate;border-spacing:4px}
+.mx th{font-weight:500;font-size:11px;color:var(--t2);padding:0}
+.mx th i{display:block;width:22px;height:22px;border-radius:5px;margin:auto;box-shadow:inset 0 0 0 1px rgba(127,127,127,.5)}
+.mx .ax{font-size:10px;color:var(--t3);text-align:left;white-space:nowrap}
+.mx td{width:74px;height:56px;border-radius:7px;text-align:center;cursor:pointer;padding:0}
+.mx td b{display:block;font-size:20px;font-weight:600;line-height:1}
+.mx td span{display:block;font-size:10.5px;margin-top:3px}
+.mx td.dim{opacity:.28}
+.mx td.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--hi)}
+.mx td.self{cursor:default;border:1px dashed var(--ln)}
+.flt{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.sc{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:12px;align-items:center}
+.sc i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;box-shadow:inset 0 0 0 1px rgba(127,127,127,.5)}
+.sc b{font-size:14px;font-weight:600;margin-right:8px}
+.sc div>span{font-size:12px;color:var(--t2)}
+.info{position:relative;display:inline-grid;place-items:center;width:16px;height:16px;padding:0;margin-left:6px;border-radius:50%;border:1px solid var(--t3);background:transparent;color:var(--t2);font:600 10px/1 Georgia,serif;font-style:italic;vertical-align:1px;cursor:help}
+.info:hover,.info:focus-visible{color:var(--t1);border-color:var(--t1)}
+.info .tip{display:none}
+#tipl{position:fixed;z-index:60;width:300px;padding:10px 12px;border-radius:8px;background:var(--t1);color:var(--bg);font:400 12.5px/1.45 -apple-system,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none}
+#tipl[hidden]{display:none}
+#tipl b{font-weight:650}
+.pass{color:#3ec27a}.fail{color:#ec5b5b}.mid{color:#d9a93b}
+:root[data-bg=grey] .pass{color:#0b5a2e}:root[data-bg=grey] .fail{color:#7d0f0f}:root[data-bg=grey] .mid{color:#5b4200}
+.ex{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+pre{background:var(--s1);border:1px solid var(--ln);border-radius:9px;padding:14px;margin:10px 0 0;font-size:12.5px;overflow:auto;max-height:240px}
+.saved{display:flex;flex-wrap:wrap;gap:10px}
+.sv{display:flex;align-items:center;gap:2px;padding:4px;border:1px solid var(--ln);border-radius:9px;background:var(--s1)}
+.sv .m{display:flex;width:150px;height:34px;border-radius:6px;overflow:hidden;cursor:pointer}
+.sv .m i{flex:1}
+.empty{color:var(--t3)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,8px);background:var(--t1);color:var(--bg);padding:8px 14px;border-radius:8px;font-size:13px;opacity:0;transition:.18s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Right Proper Colour Wheel</h1>
+  <button class="primary" id="gen" title="Space">Generate</button>
+  <div class="seg"><button id="undo" title="Undo (⌘Z)" aria-label="Undo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4L3 7l3 3"/><path d="M3 7h6.5a3.5 3.5 0 0 1 0 7H8"/></svg></button><button id="redo" title="Redo (⇧⌘Z)" aria-label="Redo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 4l3 3-3 3"/><path d="M13 7H6.5a3.5 3.5 0 0 0 0 7H8"/></svg></button><button id="reset" title="Reset everything (saved palettes and history are kept)" aria-label="Reset"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 8a4.5 4.5 0 1 0 1.3-3.2"/><path d="M4.5 2v3h3"/></svg></button></div>
+  <button id="fsbtn" title="Fullscreen palette (F)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-2px;margin-right:6px"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>Fullscreen</button>
+  <div class="seg" id="bgseg" aria-label="Page background">
+    <button data-b="dark">Dark</button><button data-b="grey">Grey</button><button data-b="light">Light</button><button data-b="custom" id="bgcustom" aria-haspopup="dialog">Custom</button>
+  </div>
+</header>
+
+<main>
+  <div class="top">
+    <div>
+      <div class="wheel"><canvas id="wh"></canvas><canvas id="ov" aria-label="Colour wheel"></canvas></div>
+      <div class="hint">Drawn at the selected colour’s lightness. Distance from centre = saturation (edge = most that hue can reach). Drag empty space to rotate everything; drag a dot to move that colour.</div>
+      <div class="rules" id="rharm"></div>
+      <div class="ed" style="margin-top:22px">
+        <span class="lbl">Lightness<span class="tag" id="tl"></span></span><input type="range" id="sl" min="0" max="1" step="0.002"><output class="mono" id="olv"></output>
+        <span class="lbl">Saturation<span class="tag" id="ts"></span></span><input type="range" id="ss" min="0" max="1" step="0.002"><output class="mono" id="osv"></output>
+        <span class="lbl">Hue<span class="tag" id="th"></span></span><input type="range" id="sh" min="0" max="359.5" step="0.5"><output class="mono" id="ohv"></output>
+      </div>
+      <div class="note" id="note"></div>
+      <div class="addrow">
+        <button id="save">Save palette</button>
+        <button id="paste">Import hex list…</button>
+        <input type="text" id="imp" class="mono" placeholder="#112233, #aabbcc …" style="flex:1;min-width:200px;display:none">
+      </div>
+      <section style="margin-top:28px;padding-top:22px;border-top:1px solid var(--ln)">
+        <div class="ex"><h2 style="margin:0 auto 0 0">Export</h2>
+          <button class="dd" id="fmt" aria-haspopup="listbox"></button>
+          <button id="cpo">Copy</button></div>
+        <pre class="mono" id="out"></pre>
+      </section>
+    </div>
+    <div>
+      <div class="pal" id="pal"></div>
+      <div class="edh">
+        <input type="text" id="hex" class="mono" spellcheck="false" aria-label="Hex">
+        <button id="cp">Copy hex</button>
+        <span class="lbl" id="clip"></span>
+      </div>
+
+      <section style="margin-top:32px">
+        <h2>Preview</h2>
+        <div class="mock" id="mock"></div>
+      </section>
+      <section style="margin-top:32px">
+        <div class="flt"><h2 style="margin:0 12px 0 0">Contrast</h2><div class="seg" id="metseg"><button data-v="wcag">WCAG 2</button><button data-v="apca">APCA</button></div><span style="margin-right:auto"></span><button class="info" type="button" id="thrinfo" aria-label="About the contrast thresholds" style="margin:0 -2px 0 0">i<span class="tip"></span></button><span class="lbl">Highlight ≥</span>
+          <div class="seg" id="minseg"></div>
+        </div>
+        <div class="cx">
+          <div style="overflow-x:auto"><table class="mx" id="mx"></table><div class="sc" id="score"></div></div>
+          
+        </div>
+      </section>
+    </div>
+  </div>
+
+
+</main>
+<nav class="corner" aria-label="Source code">
+  <a href="https://github.com/Lukfruit/right-proper-colour-wheel/fork" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.8.06 1.23.83 1.23.83.71 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg>Fork</a>
+  <a href="https://github.com/Lukfruit/right-proper-colour-wheel/compare" target="_blank" rel="noopener">Open a PR</a>
+</nav>
+<div id="fs" tabindex="-1" hidden aria-label="Fullscreen palette">
+  <div class="fsmain">
+    <div class="fscols" id="fscols"></div>
+  </div>
+  <div class="fsbar">
+    <button class="primary" id="fsgen">Generate<kbd>Space</kbd></button><button class="dd" id="fshmode" aria-haspopup="listbox" title="Harmony"></button>
+    <div class="seg"><button id="fsundo" title="Undo (⌘Z)" aria-label="Undo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4L3 7l3 3"/><path d="M3 7h6.5a3.5 3.5 0 0 1 0 7H8"/></svg></button></div>
+    <div class="hist" id="fshistory"></div>
+    <button id="fsx" title="Exit (Esc)">Exit</button>
+  </div>
+</div>
+<aside class="fspanel" id="fspanel" aria-label="Side panel">
+      <button class="lip" id="rlip" aria-expanded="false" aria-selected="false" aria-controls="rbody" title="Rules (R)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5" cy="4" r="1.7" fill="var(--s1)"/><circle cx="11" cy="8" r="1.7" fill="var(--s1)"/><circle cx="7" cy="12" r="1.7" fill="var(--s1)"/></svg><span>Rules</span></button>
+      <button class="lip" id="lip" aria-expanded="false" aria-selected="false" aria-controls="pbody" title="History (H)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l2.5 1.5"/></svg><span>History</span></button>
+      <div class="pbody" id="pbody" inert>
+      <div class="fsph"><b>Palettes</b><span class="lbl"></span><button class="ib" id="fsphx" title="Close (H)" aria-label="Close panel"><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+      <div class="pscroll">
+        <h3 class="ph">Saved</h3>
+        <div class="saved pv2" id="saved"></div>
+        <h3 class="ph">History <span>last 30</span></h3>
+        <div class="hist hv" id="hist"></div>
+      </div>
+      </div>
+      <div class="pbody" id="rbody" inert hidden>
+        <div class="fsph"><b>Rules</b><span class="lbl"></span><button class="ib" id="rphx" title="Close (R)" aria-label="Close rules"><svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>
+        <div class="pscroll"><div class="rules" id="rules"></div><h3 class="ph">Rule history <span>last 30</span></h3><div class="rhist" id="rhist"></div></div>
+      </div>
+    </aside>
+<div class="menu" id="menu" role="listbox" hidden></div>
+<div class="pop" id="bgpop" role="dialog" aria-label="Custom page background" hidden>
+  <span class="lbl">Follow a palette colour</span>
+  <div class="pchips" id="pchips"></div>
+  <span class="lbl" style="margin-top:14px">Or a fixed colour</span>
+  <div class="prow"><input type="text" id="pagehex" class="mono" spellcheck="false" aria-label="Page background hex"><i id="pagesw"></i></div>
+  <small id="pagenote"></small>
+</div>
+<div id="tipl" role="tooltip" hidden></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const rad=Math.PI/180,wrap=h=>((h%360)+360)%360,clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+
+/* ---------- colour maths: OKLCH <-> sRGB ---------- */
+function lin(l,c,h){const a=c*Math.cos(h*rad),b=c*Math.sin(h*rad);
+  const L=(l+.3963377774*a+.2158037573*b)**3,M=(l-.1055613458*a-.0638541728*b)**3,S=(l-.0894841775*a-1.291485548*b)**3;
+  return[4.0767416621*L-3.3077115913*M+.2309699292*S,-1.2684380046*L+2.6097574011*M-.3413193965*S,-.0041960863*L-.7034186147*M+1.707614701*S]}
+const enc=x=>x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055,dec=x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4;
+const inG=v=>v[0]>=-1e-5&&v[0]<=1+1e-5&&v[1]>=-1e-5&&v[1]<=1+1e-5&&v[2]>=-1e-5&&v[2]<=1+1e-5;
+function maxC(l,h){if(l<=0||l>=1)return 0;let lo=0,hi=.4;for(let i=0;i<16;i++){const m=(lo+hi)/2;inG(lin(l,m,h))?lo=m:hi=m}return lo}
+const rgb=(l,c,h)=>lin(l,Math.min(c,maxC(l,h)),h).map(x=>clamp(enc(x),0,1));
+const hex=v=>'#'+v.map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('');
+function fromHex(s){s=s.trim().replace(/^#/,'');if(s.length===3)s=[...s].map(x=>x+x).join('');if(!/^[0-9a-f]{6}$/i.test(s))return null;
+  const[r,g,b]=[0,2,4].map(i=>dec(parseInt(s.slice(i,i+2),16)/255));
+  const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),q=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+  const L=.2104542553*l+.793617785*m-.0040720468*q,A=1.9779984951*l-2.428592205*m+.4505937099*q,B=.0259040371*l+.7827717662*m-.808675766*q;
+  const C=Math.hypot(A,B);return{l:L,c:C,h:C<1e-4?0:wrap(Math.atan2(B,A)/rad)}}
+const Y=v=>{const[r,g,b]=v.map(dec);return .2126*r+.7152*g+.0722*b};
+const wcag=(a,b)=>{const x=Y(a),y=Y(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+function apca(t,b){const f=v=>{const y=.2126729*v[0]**2.4+.7151522*v[1]**2.4+.072175*v[2]**2.4;return y<.022?y+(.022-y)**1.414:y};
+  const T=f(t),B=f(b);if(Math.abs(B-T)<5e-4)return 0;let s;
+  if(B>T){s=(B**.56-T**.57)*1.14;return s<.1?0:(s-.027)*100}s=(B**.65-T**.62)*1.14;return s>-.1?0:(s+.027)*100}
+const ink=v=>Y(v)>.2?'#0d0d0d':'#f5f5f5';
+
+/* ---------- state ----------
+   Each colour stores o (hue offset from base), l, s (saturation as fraction of the gamut maximum),
+   c (absolute chroma), role and lock. Rules overwrite these for unlocked colours on every update. */
+/* drift: hues step gradually one way (Coolors-like ramps), optionally ending on a complementary pop */
+const driftOffs=s=>{let a=0;const d=S.drift,n=d.length;return d.map((u,k)=>k?(a+=u*s,k===n-1&&S.driftPop?a+180:a):0)};
+const HARMONY={drift:['Drift (Coolors-style)',driftOffs,1],comp:['Complementary',s=>[0,180]],split:['Split complementary',s=>[0,180-s,180+s],1],analog:['Analogous',s=>[0,-s,s],1],
+  triad:['Triadic',s=>[0,120,240]],tetrad:['Rectangle',s=>[0,s,180,180+s],1],square:['Square',s=>[0,90,180,270]],mono:['Monochrome',s=>[0,0,0]]};
+/* starter: light paper — warm off-white, charcoal text, accent popped to the opposite side as blue */
+const DEF={baseH:80,sel:0,bg:'dark',min:3,pair:[3,0],drift:[0,.1,.1,.1,-.1],driftPop:true,
+  R:{harmony:{on:true,mode:'drift',spread:20},contrast:{on:true,metric:'apca',text:4.5,accent:3,lcText:60,lcAccent:45},roles:{on:true,text:.2,tone:.45,accent:.95},taper:{on:true},vibe:{on:true}},
+  cols:['bg','tone','tone','text','accent'].map(r=>({o:0,l:.5,s:.4,c:.05,role:r,lock:false}))};
+DEF.cols[0].l=.96;DEF.cols[0].s=.3;
+/* paper needs charcoal ink and quiet tones, darker and greyer than the default rules give: set as custom values so the rules stay default */
+Object.assign(DEF.cols[3],{l:.3,m:{l:true}});[[1,.91],[2,.84]].forEach(([i,l])=>Object.assign(DEF.cols[i],{l,s:.18,m:{l:true,s:true}}));
+let S=JSON.parse(JSON.stringify(DEF));
+const undo=[],redo=[];
+function push(){undo.push(JSON.stringify(S));if(undo.length>100)undo.shift();redo.length=0}
+const H=i=>i===0?S.baseH:wrap(S.baseH+S.cols[i].o);
+const chroma=(c,i)=>S.R.taper.on?c.s*maxC(c.l,H(i)):c.c;
+const col=i=>{const c=S.cols[i];return rgb(c.l,chroma(c,i),H(i))};
+const hexes=()=>S.cols.map((_,i)=>hex(col(i)));
+const ruled=(c,i)=>!(c.lock||i===0);
+/* a dimension the user set by hand: rules leave it alone, but the colour still moves with the base */
+const own=(c,d)=>!!(c.m&&c.m[d]);
+
+/* ---------- rules ---------- */
+function defaultRoles(){const n=S.cols.length;
+  S.cols.forEach((c,i)=>{if(!i||c.lock)return;c.role=n===2?'text':i===n-1?'accent':i===n-2?'text':'tone'})}
+function newDrift(n){S.drift=Array.from({length:n},(_,k)=>k?(.3+Math.random()*.7)*(k===n-1?1.6:1):0);if(Math.random()<.5)S.drift=S.drift.map(u=>-u);S.driftPop=Math.random()<.3}
+function harmonyResize(){
+  if(S.R.harmony.mode==='drift'){const n=Math.max(3,S.cols.length);if(S.drift.length!==n)newDrift(n)}
+  const offs=HARMONY[S.R.harmony.mode][1](S.R.harmony.spread);
+  while(S.cols.length<offs.length)S.cols.push({o:0,l:.5,s:.5,c:.1,role:'text',lock:false});
+  while(S.cols.length>offs.length){const k=S.cols.map((c,i)=>i).reverse().find(i=>i&&!S.cols[i].lock);if(k===undefined)break;S.cols.splice(k,1)}
+  defaultRoles();
+  S.sel=Math.min(S.sel,S.cols.length-1);
+}
+/* one global standard, shared by the Contrast rule and the grid */
+const metric=()=>(S.R.contrast.metric??S.metric)==='apca'?'apca':'wcag';
+/* switching the standard leaves the colours alone: the fit keeps using the standard it was made with (fit) until the next Generate,
+   or until a contrast slider for the new standard is moved, which is asking for it explicitly */
+const fitMetric=()=>{const f=S.R.contrast.fit;return f==='apca'||f==='wcag'?f:metric()};
+function setMetric(v){if(v===metric())return;push();const C=S.R.contrast;C.fit=fitMetric();C.metric=v;render();recordRules()}
+/* [WCAG ratio, APCA Lc] a role must reach under the chosen standard (the other is 0); each extra text colour steps it up */
+function target(role,k){const C=S.R.contrast,A=fitMetric()==='apca';
+  return role==='accent'?(A?[0,C.lcAccent??45]:[C.accent,0]):(A?[0,Math.min((C.lcText??60)*1.15**k,100)]:[Math.min(C.text*1.3**k,20),0])}
+function applyRules(){
+  const R=S.R,b=S.cols[0];
+  /* keep s and c consistent with whichever one is authoritative */
+  const sync=(c,i)=>{const m=maxC(c.l,H(i));if(R.taper.on)c.c=c.s*m;else c.s=m?Math.min(1,c.c/m):0};
+  sync(b,0);
+  if(R.harmony.on){const offs=HARMONY[R.harmony.mode][1](R.harmony.spread);S.cols.forEach((c,i)=>{if(ruled(c,i)&&!own(c,'h')&&i<offs.length)c.o=wrap(offs[i])})}
+  const vb=col(0);
+  let k=0;
+  const order=S.cols.map((c,i)=>i).sort((x,y)=>(S.cols[x].role==='tone')-(S.cols[y].role==='tone'));
+  order.forEach(i=>{const c=S.cols[i];
+    if(!ruled(c,i))return;
+    const h=H(i);
+    if(R.roles.on&&!own(c,'s')){c.s=R.roles[c.role]??R.roles.text;if(!R.taper.on)c.c=c.s*maxC(c.l,h)}
+    const cc=l=>R.taper.on?c.s*maxC(l,h):c.c;
+    const fit=([t,lc])=>{
+      /* nearest lightness to the background that reaches both ratio t and APCA lc, on the side with more headroom */
+      const ok=l=>{const v=rgb(l,cc(l),h);return wcag(v,vb)>=t*1.01&&Math.abs(apca(v,vb))>=lc+.5};
+      const sides=[[1,wcag([1,1,1],vb)],[0,wcag([0,0,0],vb)]].sort((x,y)=>y[1]-x[1]);
+      for(const[far]of sides){if(!ok(far))continue;let lo=b.l,hi=far;for(let n=0;n<22;n++){const m=(lo+hi)/2;ok(m)?hi=m:lo=m}return hi}
+      return sides[0][0]};
+    if(R.contrast.on&&!own(c,'l')){
+      if(c.role==='tone'){
+        /* tones ramp evenly from the background toward the first text colour; they carry no text so need no ratio */
+        const tones=S.cols.filter((q,j)=>ruled(q,j)&&!own(q,'l')&&q.role==='tone'),j=tones.indexOf(c),tx=S.cols.find((q,j)=>j&&q.role==='text');
+        const end=tx?tx.l:(b.l<.5?.85:.15);c.l=b.l+(end-b.l)*(j+1)/(tones.length+1)*.8;
+      }else c.l=fit(target(c.role,c.role==='accent'?0:k++))
+    }
+    if(R.vibe.on&&!own(c,'s')){
+      /* saturated opposites at close lightness shimmer at their edge: mute the foreground */
+      const dh=Math.abs(((h-S.baseH+540)%360)-180);
+      if(dh>75&&b.s>.4&&c.s>.4&&Math.abs(c.l-b.l)<.35){c.s=.4;if(!R.taper.on)c.c=.4*maxC(c.l,h);if(R.contrast.on&&!own(c,'l')&&c.role!=='tone')c.l=fit(target(c.role,0))}
+    }
+    sync(c,i);
+  });
+  S.cols.forEach((c,i)=>{if(!ruled(c,i)&&i)sync(c,i)});
+}
+
+/* ---------- generate ---------- */
+/* ---------- history: last 30 generated palettes ---------- */
+const HMAX=30;
+let hist=[];try{hist=JSON.parse(localStorage.getItem('cw-history'))||[]}catch(e){}
+function storeHist(){try{localStorage.setItem('cw-history',JSON.stringify(hist))}catch(e){toast('Could not store history in this browser')}renderHist()}
+function record(){const hx=hexes();if(hist.length&&hist[0].hx.join()===hx.join())return;
+  hist.unshift({hx,s:JSON.stringify({cols:S.cols,baseH:S.baseH,drift:S.drift,driftPop:S.driftPop,R:S.R})});
+  hist=hist.slice(0,HMAX);storeHist()}
+/* saving from history replaces pinning: a palette worth keeping goes to Saved, and history stays a plain last 30 */
+const MARK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M4 2.5h8v11l-4-3-4 3z"/></svg>';
+const MARKF=MARK.replace('fill="none"','fill="currentColor"');
+const isSaved=hx=>saved.some(p=>p.join()===hx.join());
+function renderHist(){const cur=hexes().join(),html=hist.length?hist.map((h,k)=>`<div class="hi${h.hx.join()===cur?' cur':''}"><button class="m" data-k="${k}" title="Restore">${h.hx.map(x=>`<i style="background:${x}"></i>`).join('')}</button>${(o=>`<button class="ib pin${o?' on':''}" data-p="${k}" title="${o?'Remove from saved':'Save palette'}" aria-pressed="${o}">${o?MARKF:MARK}</button>`)(isSaved(h.hx))}</div>`).join(''):'<span class="empty">Press Generate to start a history.</span>';
+  $('hist').innerHTML=html;$('fshistory').innerHTML=html}
+function onHist(e){const m=e.target.closest('[data-k]'),p=e.target.closest('[data-p]');
+  if(m){push();Object.assign(S,JSON.parse(hist[+m.dataset.k].s));S.sel=Math.min(S.sel,S.cols.length-1);render()}
+  else if(p){const hx=hist[+p.dataset.p].hx;if(isSaved(hx))saved=saved.filter(q=>q.join()!==hx.join());else{saved.unshift([...hx]);saved=saved.slice(0,60);toast('Saved')}storeSaved()}}
+$('hist').addEventListener('click',onHist);$('fshistory').addEventListener('click',onHist);
+
+/* ---------- fullscreen: palette + generate only ---------- */
+function renderFS(){if($('fs').hidden)return;$('fshmode').innerHTML=`<span>${S.R.harmony.on?HARMONY[S.R.harmony.mode][0]:'Harmony off'}</span>${CHEV}`;
+  $('fscols').innerHTML=S.cols.map((c,i)=>{const v=col(i),h=hex(v);return`<div class="fscol" data-a="lock" data-i="${i}" title="Click to ${c.lock?'unlock':'lock'}" style="background:${h};color:${ink(v)}">
+    <div class="acts"><button class="ib${c.lock?' on':''}" data-a="lock" data-i="${i}" title="${c.lock?'Unlock':'Lock'}" aria-pressed="${c.lock}">${c.lock?LOCK:UNLOCK}</button>${i&&S.cols.length>2?`<button class="ib" data-a="del" data-i="${i}" title="Remove">${XI}</button>`:''}</div>
+    <span class="rl">${roleLabel(i)}</span><button class="hx" data-c="${h.toUpperCase()}" title="Copy">${h.toUpperCase()}</button></div>`}).join('')+(S.cols.length<10?'<button class="fsadd" data-a="add" title="Add colour" aria-label="Add colour">+</button>':'')}
+$('fshmode').onclick=e=>pickHarmony(e.currentTarget);
+/* clicking anywhere on a column locks it; the hex and the buttons inside keep their own jobs */
+$('fscols').addEventListener('click',e=>{const c=e.target.closest('[data-c]'),a=c?null:e.target.closest('[data-a]');
+  if(a&&a.dataset.a==='add')addMenu(a);
+  else if(a&&a.dataset.a==='lock'){push();const k=S.cols[+a.dataset.i];k.lock=!k.lock;render()}
+  else if(a&&a.dataset.a==='del'){const i=+a.dataset.i;push();S.cols.splice(i,1);if(S.drift.length>S.cols.length)S.drift.splice(Math.min(i,S.drift.length-1),1);S.sel=Math.min(S.sel,S.cols.length-1);render()}
+  else if(c)copy(c.dataset.c)});
+let fsNative=false;
+function openFS(){const f=$('fs');drawer(null);$('fspanel').hidden=true;f.hidden=false;renderFS();renderHist();f.focus();
+ const de=document.documentElement;if(de.requestFullscreen)de.requestFullscreen().then(()=>fsNative=true,()=>fsNative=false)}
+function closeFS(){$('fs').hidden=true;$('fspanel').hidden=false;if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});fsNative=false;$('fsbtn').focus()}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&fsNative&&!$('fs').hidden){fsNative=false;$('fs').hidden=true;$('fspanel').hidden=false}});
+/* one left drawer with two tabs; the active tab closes it, the other switches content */
+let drawerTab=null;
+function drawer(tab){drawerTab=tab;const p=$('fspanel');p.classList.toggle('open',!!tab);
+  [['lip','pbody','pal'],['rlip','rbody','rules']].forEach(([l,b,t])=>{const on=tab===t;$(l).setAttribute('aria-expanded',on);$(l).setAttribute('aria-selected',on);if(tab)$(b).hidden=!on;$(b).inert=!on});
+  if(tab==='pal')renderHist()}
+function togglePanel(open){drawer(open===false?(drawerTab==='pal'?null:drawerTab):open===true||drawerTab!=='pal'?'pal':null)}
+function toggleRules(open){drawer(open===false?(drawerTab==='rules'?null:drawerTab):open===true||drawerTab!=='rules'?'rules':null)}
+$('rlip').onclick=()=>toggleRules();$('rphx').onclick=()=>toggleRules(false);
+$('lip').onclick=()=>togglePanel();
+$('fsphx').onclick=()=>togglePanel(false);
+$('fsbtn').onclick=openFS;$('fsx').onclick=closeFS;$('fsgen').onclick=()=>generate();$('fsundo').onclick=()=>$('undo').click();
+
+function generate(){
+  if(!hist.length)record();
+  push();const R=S.R,b=S.cols[0];R.contrast.fit=metric();
+  if(!b.lock){rotate(Math.random()*360-S.baseH);const r=Math.random();
+    b.l=r<.6?.13+Math.random()*.15:.91+Math.random()*.07;b.s=.1+Math.random()*.6;
+    /* locked text and accents are never adjusted, so the new background has to suit them: same side as their ink, then pushed to the extreme until they read */
+    const fg=S.cols.map((c,i)=>i).filter(i=>i&&S.cols[i].lock&&S.cols[i].role!=='tone');
+    if(R.contrast.on&&fg.length){const dark=fg.reduce((t,i)=>t+S.cols[i].l,0)/fg.length>.55;
+      if(dark!==(b.l<.5))b.l=dark?.13+Math.random()*.15:.91+Math.random()*.07;
+      const ok=()=>fg.every(i=>{const[t,lc]=target(S.cols[i].role,0),v=col(i),w=col(0);return wcag(v,w)>=t*1.01&&Math.abs(apca(v,w))>=lc+.5});
+      for(let k=0;k<40&&!ok();k++){b.l=clamp(b.l+(dark?-.01:.01),.02,.995);b.c=b.s*maxC(b.l,S.baseH)}
+      if(!ok())toast('The locked colours can’t all reach the contrast target on any background')}
+    b.c=b.s*maxC(b.l,S.baseH)}
+  if(R.harmony.on&&R.harmony.mode==='drift'){newDrift(S.cols.length);R.harmony.spread=Math.round(10+Math.random()*25)}
+  else if(R.harmony.on&&HARMONY[R.harmony.mode][2])R.harmony.spread=Math.round(18+Math.random()*45);
+  const free=S.cols.map((c,i)=>i).filter(i=>i&&!S.cols[i].lock);
+  free.forEach(i=>delete S.cols[i].m);
+  if(!R.harmony.on)free.forEach(i=>S.cols[i].o=Math.random()*360);
+  if(!R.roles.on)free.forEach(i=>{const c=S.cols[i];c.s=.15+Math.random()*.8;c.c=c.s*maxC(c.l,H(i))});
+  if(!R.contrast.on){const ls=free.map((_,k)=>.15+.8*(k+.5)/free.length+(Math.random()-.5)*.1).sort(()=>Math.random()-.5);free.forEach((i,k)=>S.cols[i].l=clamp(ls[k],.05,.98))}
+  render();record();
+}
+
+/* ---------- wheel ---------- */
+const wh=$('wh'),ov=$('ov'),wx=wh.getContext('2d'),ox=ov.getContext('2d');
+let W=0,R=0,C0=0,drawnL=-1,drawnW=0;
+function size(){const r=wh.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=Math.round(r.width*d);
+  if(w&&w!==W){W=ov.width=ov.height=w;C0=W/2;R=W/2-12*d;drawnL=-1}}
+function drawWheel(){
+  const L=S.cols[S.sel].l;if(Math.abs(L-drawnL)<1e-3&&drawnW===W)return;drawnL=L;drawnW=W;
+  const N=720,mc=new Float32Array(N);for(let k=0;k<N;k++)mc[k]=maxC(L,k/2);
+  const q=Math.min(devicePixelRatio||1,2),w=Math.round(W/q),c0=C0/q,Rr=R/q;wh.width=wh.height=w;
+  const img=wx.createImageData(w,w),d=img.data,R2=(Rr+1)**2;
+  for(let y=0;y<w;y++){const dy=y-c0;for(let x=0;x<w;x++){const dx=x-c0,r2=dx*dx+dy*dy;if(r2>R2)continue;
+    const r=Math.sqrt(r2),h=wrap(Math.atan2(dx,-dy)/rad),m=mc[(h*2|0)%N],v=lin(L,r/Rr*m,h),k=(y*w+x)*4;
+    d[k]=enc(Math.max(0,v[0]))*255;d[k+1]=enc(Math.max(0,v[1]))*255;d[k+2]=enc(Math.max(0,v[2]))*255;d[k+3]=Math.min(1,Rr+1-r)*255}}
+  wx.putImageData(img,0,0);
+}
+const pos=(h,s)=>{const r=clamp(s,0,1)*R;return[C0+r*Math.sin(h*rad),C0-r*Math.cos(h*rad)]};
+function drawOv(){
+  const d=W/400;ox.clearRect(0,0,W,W);
+  const P=S.cols.map((c,i)=>pos(H(i),c.s));
+  ox.lineWidth=1.25*d;ox.strokeStyle='rgba(0,0,0,.35)';
+  P.forEach(p=>{ox.beginPath();ox.moveTo(C0,C0);ox.lineTo(p[0],p[1]);ox.stroke()});
+  P.map((p,i)=>i).sort((a,b)=>(a===S.sel)-(b===S.sel)).forEach(i=>{
+    const p=P[i],c=S.cols[i],r=(i===S.sel?13:i===0?11:9)*d;
+    ox.beginPath();ox.arc(p[0],p[1],r+2.5*d,0,7);ox.fillStyle=c.lock&&i?'#ffcf4a':'#fff';ox.fill();
+    ox.beginPath();ox.arc(p[0],p[1],r+3.5*d,0,7);ox.strokeStyle='rgba(0,0,0,.45)';ox.lineWidth=d;ox.stroke();
+    ox.beginPath();ox.arc(p[0],p[1],r,0,7);ox.fillStyle=hex(col(i));ox.fill();
+    if(i===0){ox.beginPath();ox.arc(p[0],p[1],2.5*d,0,7);ox.fillStyle=ink(col(0));ox.fill()}
+  });
+}
+let drag=null;
+const ept=e=>{const b=ov.getBoundingClientRect();return[(e.clientX-b.left)/b.width*W,(e.clientY-b.top)/b.height*W]};
+const polar=(x,y)=>({h:wrap(Math.atan2(x-C0,-(y-C0))/rad),s:Math.min(1,Math.hypot(x-C0,y-C0)/R)});
+function rotate(dh){S.baseH=wrap(S.baseH+dh);S.cols.forEach((c,j)=>{if(j&&c.lock)c.o=wrap(c.o-dh)})}
+function setS(c,i,s){c.s=s;c.c=s*maxC(c.l,H(i))}
+function markOwn(i,...dims){const c=S.cols[i];if(!i||c.lock)return;c.m=c.m||{};dims.forEach(d=>c.m[d]=true)}
+ov.addEventListener('pointerdown',e=>{
+  size();const[x,y]=ept(e),d=W/400;let bi=-1,bd=1e9;
+  S.cols.forEach((c,i)=>{const p=pos(H(i),c.s),q=Math.hypot(p[0]-x,p[1]-y);if(q<bd){bd=q;bi=i}});
+  push();ov.setPointerCapture(e.pointerId);ov.classList.add('drag');
+  if(bd<18*d){S.sel=bi;drag={i:bi};markOwn(bi,'h','s')}else drag={rot:polar(x,y).h};
+  render();
+});
+ov.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=ept(e),p=polar(x,y);
+  if(drag.rot!==undefined){rotate(p.h-drag.rot);drag.rot=p.h}
+  else{const i=drag.i,c=S.cols[i];if(i===0)rotate(p.h-S.baseH);else c.o=wrap(p.h-S.baseH);setS(c,i,p.s)}
+  frame()});
+const up=()=>{if(drag){drag=null;ov.classList.remove('drag');render()}};
+ov.addEventListener('pointerup',up);ov.addEventListener('pointercancel',up);
+
+/* ---------- dropdown: one floating menu shared by every trigger ---------- */
+const CHEV='<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 3.5l3 3 3-3"/></svg>';
+const ddBtn=(label,attrs)=>`<button class="dd" aria-haspopup="listbox" ${attrs}><span>${label}</span>${CHEV}</button>`;
+let menuCb=null,menuAnchor=null;
+function closeMenu(refocus){$('menu').hidden=true;if(refocus&&menuAnchor)menuAnchor.focus();menuCb=null;menuAnchor=null}
+function openMenu(anchor,items,cur,cb){
+  const m=$('menu');if(menuAnchor===anchor&&!m.hidden)return closeMenu();
+  m.innerHTML=items.map(it=>it.g?`<div class="g">${it.g}</div>`:`<button role="option" data-v="${it.v}" aria-selected="${it.v===cur}">${it.sw!==undefined?`<i class="${it.sw?'':'none'}" style="${it.sw?`background:${it.sw}`:''}"></i>`:''}${it.label}</button>`).join('');
+  menuCb=cb;menuAnchor=anchor;m.hidden=false;
+  const r=anchor.getBoundingClientRect(),mh=m.offsetHeight,mw=Math.max(m.offsetWidth,r.width);
+  m.style.minWidth=r.width+'px';
+  m.style.left=Math.min(r.left,innerWidth-mw-8)+'px';
+  m.style.top=(r.bottom+mh+6>innerHeight&&r.top-mh-6>0?r.top-mh-4:r.bottom+4)+'px';
+  (m.querySelector('[aria-selected=true]')||m.querySelector('button')).focus();
+}
+$('menu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const cb=menuCb;closeMenu(true);cb&&cb(b.dataset.v)});
+$('menu').addEventListener('keydown',e=>{const bs=[...$('menu').querySelectorAll('button')],k=bs.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();bs[(k+(e.key==='ArrowDown'?1:-1)+bs.length)%bs.length].focus()}
+  else if(e.key==='Home'||e.key==='End'){e.preventDefault();bs[e.key==='Home'?0:bs.length-1].focus()}
+  else if(e.key==='Escape'){e.preventDefault();closeMenu(true)}
+  else if(e.key==='Tab')closeMenu()});
+document.addEventListener('pointerdown',e=>{if(!$('menu').hidden&&!e.target.closest('#menu')&&!e.target.closest('.dd'))closeMenu()});
+addEventListener('resize',()=>closeMenu());addEventListener('scroll',e=>{if(e.target!==$('menu'))closeMenu()},true);
+
+/* ---------- rules panel ---------- */
+/* harmony sits under the wheel, the other rules in the drawer; both share these handlers */
+const onRules=(ev,fn)=>['rules','rharm'].forEach(id=>$(id).addEventListener(ev,fn));
+const RULES=[
+  ['harmony','Harmony','Hues follow a fixed geometry around the base hue.'],
+  ['contrast','Contrast','Text and accents get the lightness that makes them readable on the background, measured by the chosen standard (the contrast grid uses the same one). APCA is the better judge of dark backgrounds; WCAG 2 is what audits still check. Extra text colours step the target up. Tones ramp between background and text.'],
+  ['roles','Role saturation','Large areas stay muted, small areas get the colour (60-30-10). The background keeps its own saturation.'],
+  ['taper','Taper at extremes','Saturation is relative to what each lightness allows, so very dark and very light colours fade toward neutral instead of clipping.'],
+  ['vibe','Avoid vibration','Saturated opposite hues at similar lightness shimmer at their edge; the foreground gets muted.'],
+];
+function rangeRow(k,p,label,min,max,step,v,fmt){return`<span class="lbl">${label}</span><input type="range" data-r="${k}" data-p="${p}" min="${min}" max="${max}" step="${step}" value="${v}"><output class="mono">${fmt(v)}</output>`}
+const pct=v=>Math.round(v*100)+'%',ratio=v=>(+v).toFixed(1)+':1',deg=v=>v+'°',lcf=v=>'Lc '+v;
+const fmtP=(r,p)=>p==='spread'?deg:p.startsWith('lc')?lcf:r==='contrast'?ratio:pct;
+function renderRules(){const R=S.R;
+  const html=RULES.map(([k,n,d])=>{const r=R[k];let p='';
+    if(k==='harmony')p=`<span class="lbl">Type</span>${ddBtn(HARMONY[r.mode][0],'id="hmode"')}`+(HARMONY[r.mode][2]?rangeRow(k,'spread','Spread',5,90,1,r.spread,deg):'');
+    if(k==='contrast')p=`<span class="lbl">Standard</span><div class="seg metsw">${[['wcag','WCAG 2'],['apca','APCA']].map(([v,l])=>`<button data-metric="${v}" class="${metric()===v?'on':''}">${l}</button>`).join('')}</div>`+(fitMetric()!==metric()?`<span class="pend">Current colours were fitted with ${fitMetric()==='apca'?'APCA':'WCAG 2'}. ${metric()==='apca'?'APCA':'WCAG 2'} applies from the next Generate.</span>`:'')+(metric()==='apca'?rangeRow(k,'lcText','Text ≥',30,90,5,r.lcText??60,lcf)+rangeRow(k,'lcAccent','Accent ≥',15,75,5,r.lcAccent??45,lcf):rangeRow(k,'text','Text ≥',3,12,.5,r.text,ratio)+rangeRow(k,'accent','Accent ≥',1.5,7,.5,r.accent,ratio));
+    if(k==='roles')p=rangeRow(k,'text','Text',0,1,.01,r.text,pct)+rangeRow(k,'tone','Tones',0,1,.01,r.tone??.45,pct)+rangeRow(k,'accent','Accent',0,1,.01,r.accent,pct);
+    return`<div class="rule${r.on?'':' off'}"><div class="rh"><button class="sw" role="switch" aria-checked="${r.on}" data-t="${k}" aria-label="${n}"></button><b>${n}</b></div><div class="rd">${d}</div>${p?`<div class="rp">${p}</div>`:''}</div>`});
+  $('rharm').innerHTML=html[0];$('rules').innerHTML=html.slice(1).join('');
+}
+function pickHarmony(anchor){openMenu(anchor,Object.entries(HARMONY).map(([v,x])=>({v,label:x[0]})),S.R.harmony.mode,v=>{push();S.R.harmony.on=true;S.R.harmony.mode=v;S.cols.forEach(c=>{if(c.m)delete c.m.h});harmonyResize();render();recordRules()})}
+onRules('click',e=>{const hm=e.target.closest('#hmode'),ms=e.target.closest('[data-metric]');if(ms)return setMetric(ms.dataset.metric);
+  if(hm)return pickHarmony(hm);
+  const t=e.target.dataset.t;if(!t)return;push();S.R[t].on=!S.R[t].on;if(t==='harmony'&&S.R.harmony.on)harmonyResize();render();recordRules()});
+onRules('pointerdown',e=>{if(e.target.type==='range')push()});
+onRules('input',e=>{const t=e.target;if(!t.dataset.r)return;if(t.dataset.r==='contrast')S.R.contrast.fit=metric();const v=+t.value;S.R[t.dataset.r][t.dataset.p]=v;
+  const f=fmtP(t.dataset.r,t.dataset.p);t.nextElementSibling.textContent=f(v);frame()});
+onRules('change',e=>{if(e.target.type==='range'){render();recordRules()}});
+
+/* ---------- rule history: its own list of the last 30 rule settings; ⌘Z still steps through everything ---------- */
+const RHMAX=30,RNAME={harmony:'Harmony',contrast:'Contrast',roles:'Role saturation',taper:'Taper',vibe:'Avoid vibration'};
+const RPARAM={spread:['Spread'],text:['text'],lcText:['text APCA'],tone:['tones'],accent:['accent'],lcAccent:['accent APCA']};
+let rhist=[];try{rhist=JSON.parse(localStorage.getItem('cw-rhist'))||[]}catch(e){}
+let lastR=JSON.stringify(S.R);
+function ruleDiff(a,b){const out=[];
+  for(const k in RNAME){const x=a[k]||{},y=b[k]||{};
+    if(x.on!==y.on){out.push(RNAME[k]+(y.on?' on':' off'));continue}
+    if(x.mode!==y.mode)out.push('Harmony: '+HARMONY[y.mode][0]);
+    if(x.metric!==y.metric)out.push('Contrast standard: '+(y.metric==='apca'?'APCA':'WCAG 2'));
+    for(const p in RPARAM)if(p in y&&x[p]!==y[p]){const f=fmtP(k,p);out.push(`${RNAME[k]} ${RPARAM[p][0]} ${f(x[p])} → ${f(y[p])}`)}}
+  return out}
+function recordRules(label){const now=JSON.stringify(S.R);if(now===lastR)return;
+  const d=label?[label]:ruleDiff(JSON.parse(lastR),S.R);lastR=now;
+  rhist.unshift({R:JSON.parse(now),label:d.join(', ')||'Rules changed',t:Date.now()});rhist=rhist.slice(0,RHMAX);
+  try{localStorage.setItem('cw-rhist',JSON.stringify(rhist))}catch(e){}renderRHist()}
+function ago(t){const m=Math.round((Date.now()-t)/6e4);return m<1?'now':m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d'}
+function renderRHist(){const cur=JSON.stringify(S.R);
+  $('rhist').innerHTML=rhist.length?rhist.map((h,k)=>`<button class="rhi${JSON.stringify(h.R)===cur?' cur':''}" data-k="${k}" title="Restore these rules"><span>${h.label}</span><time>${ago(h.t)}</time></button>`).join(''):'<span class="empty">Rule changes show up here.</span>'}
+$('rhist').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const h=rhist[+b.dataset.k];
+  push();const mode=S.R.harmony.mode,on=S.R.harmony.on;S.R=JSON.parse(JSON.stringify(h.R));
+  if(S.R.harmony.on&&(S.R.harmony.mode!==mode||!on))harmonyResize();lastR=JSON.stringify(S.R);render();renderRHist()});
+
+/* ---------- palette ---------- */
+const LOCK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>';
+const UNLOCK='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5 7V5a3 3 0 0 1 5.8-1"/></svg>';
+const XI='<svg viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.5"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+const ROLE={bg:'Background',tone:'Tone',text:'Text',accent:'Accent'};
+/* a colour's rank within its role is its order in the palette */
+const rank=i=>S.cols.filter((c,j)=>j&&j<=i&&c.role===S.cols[i].role).length;
+const roleCount=r=>S.cols.filter((c,j)=>j&&c.role===r).length;
+const roleLabel=i=>{const r=S.cols[i].role;return i?ROLE[r]+(roleCount(r)>1?' '+rank(i):''):ROLE.bg};
+const roleBadge=i=>i?roleLabel(i):'<span class="lg">Background</span><span class="sh">Bg</span>';
+function roleItems(i){const out=[{g:'Background'},{v:'bg:1',label:'Background',sw:hex(col(0))}];
+  for(const r of['tone','text','accent']){const holders=S.cols.map((c,j)=>j).filter(j=>j&&S.cols[j].role===r&&j!==i),n=holders.length+1;
+    out.push({g:ROLE[r]+'s'});for(let k=1;k<=n;k++){const occ=holders[k-1];out.push({v:r+':'+k,label:ROLE[r]+(n>1?' '+k:''),sw:occ===undefined?'':hex(col(occ))})}}
+  return out}
+function setRole(i,r,k){
+  if(r==='bg'){if(i)makeBase(i);return}
+  if(i===0){const j=S.cols.findIndex((c,q)=>q>0);makeBase(j);i=j}
+  const[m]=S.cols.splice(i,1);m.role=r;
+  const same=S.cols.map((c,q)=>q).filter(q=>q&&S.cols[q].role===r);
+  const at=k-1<same.length?same[k-1]:same.length?same[same.length-1]+1:Math.max(1,Math.min(i,S.cols.length));
+  S.cols.splice(at,0,m);S.sel=at}
+function renderPal(){
+  $('pal').innerHTML=S.cols.map((c,i)=>{const v=col(i),h=hex(v),k=ink(v),cl=!S.R.taper.on&&c.c>maxC(c.l,H(i))+.003;
+    return`<div class="col${i===S.sel?' sel':''}" data-i="${i}" tabindex="0" style="background:${h};color:${k}">
+      <div class="acts">${i?`<button class="ib${c.lock?' on':''}" data-a="lock" title="${c.lock?'Unlock (follow rules)':'Lock'}" aria-pressed="${c.lock}">${c.lock?LOCK:UNLOCK}</button>`:''}${i&&S.cols.length>2?`<button class="ib" data-a="del" title="Remove">${XI}</button>`:''}</div>
+      <div>${ddBtn(roleBadge(i),`class="dd role" data-dd="role" data-i="${i}" title="What this colour is for"`).replace('class="dd" ','')}
+      <div class="hx mono">${h.toUpperCase()}</div><div class="meta mono">L${Math.round(c.l*100)} S${Math.round(c.s*100)} H${Math.round(H(i))}${i&&!c.lock&&c.m&&Object.keys(c.m).length?' · custom':''}</div>${cl?'<div class="warn" title="Beyond what sRGB screens can show; displayed as the nearest colour they can.">⚠ beyond sRGB</div>':''}</div></div>`}).join('')+(S.cols.length<10?'<button class="addc" id="addc" title="Add colour" aria-label="Add colour">+</button>':'');
+}
+$('pal').addEventListener('click',e=>{
+  if(e.target.id==='addc')return addMenu(e.target);
+  const dd=e.target.closest('[data-dd=role]');
+  if(dd){const i=+dd.dataset.i,c=S.cols[i];return openMenu(dd,roleItems(i),i?c.role+':'+rank(i):'bg:1',v=>{const[r,k]=v.split(':');push();setRole(i,r,+k);render()})}
+  const el=e.target.closest('.col');if(!el)return;const i=+el.dataset.i,a=e.target.closest('[data-a]')?.dataset.a;
+  if(a==='lock'){push();S.cols[i].lock=!S.cols[i].lock}
+  else if(a==='del'){push();S.cols.splice(i,1);if(S.drift.length>S.cols.length)S.drift.splice(Math.min(i,S.drift.length-1),1);S.sel=Math.min(S.sel,S.cols.length-1)}
+  else S.sel=i;
+  render()});
+/* swap colour i into the background slot; hues are re-expressed relative to the new base */
+function makeBase(i){const hs=S.cols.map((_,j)=>H(j));[S.cols[0],S.cols[i]]=[S.cols[i],S.cols[0]];[hs[0],hs[i]]=[hs[i],hs[0]];
+  S.baseH=hs[0];S.cols.forEach((c,j)=>c.o=j?wrap(hs[j]-hs[0]):0);const was=S.cols[0].role;S.cols[0].role='bg';S.cols[0].lock=false;S.cols[i].role=was==='bg'?'text':was;S.sel=0;
+  toast('New background: the rules re-derive the other colours around it')}
+/* "+" asks which role the new colour plays; it lands as the last of that role (Tone N, Text N, Accent N) */
+function addMenu(anchor){openMenu(anchor,['tone','text','accent'].map(r=>({v:r,label:`${ROLE[r]} ${roleCount(r)+1}`})),null,r=>addColour(r))}
+function addColour(role='tone'){push();const n=S.cols.length;S.cols.push({o:Math.random()*360,l:.6,s:.5,c:.1,role,lock:false});
+  if(S.R.harmony.on&&S.R.harmony.mode==='drift'){const u=S.drift[n-1]||.5;S.drift.push(u)}setRole(n,role,roleCount(role));render()}
+$('pal').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('col'))e.target.click()});
+
+/* ---------- editor ---------- */
+const grad=f=>`linear-gradient(90deg,${Array.from({length:13},(_,k)=>hex(f(k/12))).join(',')})`;
+function renderEd(){
+  const i=S.sel,c=S.cols[i],h=H(i),R=S.R,on=ruled(c,i);
+  $('sl').value=c.l;$('ss').value=c.s;$('sh').value=h;
+  $('olv').textContent=Math.round(c.l*100);$('osv').textContent=Math.round(c.s*100)+'%';$('ohv').textContent=Math.round(h)+'°';
+  const tl=Math.max(c.l,.5);
+  $('sl').style.setProperty('--tr',grad(t=>rgb(t,c.s*maxC(t,h),h)));
+  $('ss').style.setProperty('--tr',grad(t=>rgb(tl,t*maxC(tl,h),h)));
+  $('sh').style.setProperty('--tr',grad(t=>rgb(tl,Math.max(c.s,.4)*maxC(tl,t*360),t*360)));
+  const tag=(d,rule)=>on?own(c,d)?'custom':rule?'set by rule':'':'';
+  $('tl').textContent=tag('l',R.contrast.on);$('ts').textContent=tag('s',R.roles.on||R.vibe.on);$('th').textContent=tag('h',R.harmony.on);
+  if(document.activeElement!==$('hex'))$('hex').value=hex(col(i)).toUpperCase();
+  const mine=['h','s','l'].filter(d=>own(c,d)),NAME={h:'hue',s:'saturation',l:'lightness'};
+  $('note').innerHTML=i===0?'The background drives every unlocked colour.':c.lock?'Locked: frozen exactly, ignores the rules and rotation. Unlock to re-link it.':mine.length?`Custom ${mine.map(d=>NAME[d]).join(', ')}: the rules leave ${mine.length>1?'these':'this'} alone; the colour still rotates with the set. <button id="reset" style="height:26px;padding:0 10px;margin-left:6px">Reset to rules</button>`:'Dragging or editing a slider makes that value custom; the rest stays rule-driven.';
+}
+const DIM={sl:'l',ss:'s',sh:'h'};
+['sl','ss','sh'].forEach(id=>{const el=$(id);
+  el.addEventListener('pointerdown',()=>{push();markOwn(S.sel,DIM[id])});
+  el.addEventListener('keydown',e=>{if(!e.repeat&&e.key.startsWith('Arrow')){push();markOwn(S.sel,DIM[id])}});
+  el.addEventListener('input',()=>{const i=S.sel,c=S.cols[i],v=+el.value;
+    if(id==='sl')c.l=v;
+    else if(id==='ss')setS(c,i,v);
+    else if(i===0)rotate(v-S.baseH);else c.o=wrap(v-S.baseH);
+    frame()});
+  el.addEventListener('change',render)});
+$('hex').addEventListener('change',()=>{const o=fromHex($('hex').value);if(!o){toast('Not a hex colour');renderEd();return}
+  push();const i=S.sel,c=S.cols[i];markOwn(i,'h','s','l');c.l=o.l;c.c=o.c;c.s=Math.min(1,o.c/Math.max(maxC(o.l,o.h),1e-4));
+  if(i===0)rotate(o.h-S.baseH);else c.o=wrap(o.h-S.baseH);render()});
+$('note').addEventListener('click',e=>{if(e.target.id!=='reset')return;push();delete S.cols[S.sel].m;render()});
+$('cp').onclick=()=>copy(hex(col(S.sel)).toUpperCase());
+$('paste').onclick=()=>{const f=$('imp');f.style.display=f.style.display==='none'?'block':'none';f.focus()};
+$('imp').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const hs=e.target.value.match(/#?[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi)||[];if(hs.length<2){toast('Need at least two hex colours');return}load(hs);e.target.value='';e.target.style.display='none'});
+function load(hs){push();const p=hs.map(fromHex).filter(Boolean);S.baseH=p[0].h;S.sel=0;
+  S.cols=p.map((o,i)=>({o:i?wrap(o.h-p[0].h):0,l:o.l,c:o.c,s:Math.min(1,o.c/Math.max(maxC(o.l,o.h),1e-4)),role:'text',lock:i>0}));defaultRoles();
+  render();toast('Loaded with colours locked')}
+
+/* ---------- composed preview: every colour in its role ---------- */
+function renderMock(){
+  const v=S.cols.map((_,i)=>col(i)),h=v.map(hex),idx=r=>S.cols.map((c,i)=>i).filter(i=>i&&S.cols[i].role===r);
+  const best=on=>h[v.map((x,i)=>[wcag(x,v[on]),i]).filter(([,i])=>i!==on).sort((a,b)=>b[0]-a[0])[0][1]];
+  const T=idx('text'),N=idx('tone'),A=idx('accent'),bg=h[0];
+  const t1=T.length?h[T[0]]:best(0),t2=T.length>1?h[T[1]]:t1,acc=A.length?A[0]:N.length?N[N.length-1]:T[0]??1;
+  const cards=(N.length?N:[0]).slice(0,4).map((i,k)=>`<div style="background:${h[i]};color:${best(i)};${i===0?`box-shadow:inset 0 0 0 1px ${t1}`:''}"><small>${['Words learned','Streak','Accuracy','Reviews due'][k]}</small><b>${['1,284','36 days','92%','48'][k]}</b><i style="background:${h[acc]};width:${[72,45,92,30][k]}%"></i></div>`).join('');
+  $('mock').style.background=bg;$('mock').style.color=t1;
+  $('mock').innerHTML=`<div class="mnav"><span class="logo" style="background:${h[acc]}"></span><b>Fieldnotes</b><a style="color:${t2}">Read</a><a style="color:${h[acc]};border-color:${h[acc]}">Practice</a><a style="color:${t2}">Library</a></div>
+    <h3>Every colour in its role</h3><p style="color:${t2}">Body copy uses the text colours, links and buttons use the accent, and the cards sit on the tones. <a style="color:${h[acc]}">This is a link.</a></p>
+    <span class="b" style="background:${h[acc]};color:${best(acc)}">Primary action</span><span class="b b2" style="color:${t1};border-color:${t1}">Secondary</span>
+    <div class="mcards">${cards}</div>
+    <div class="mchips">${S.cols.map((c,i)=>i?`<span style="background:${h[i]};color:${best(i)}">${roleLabel(i)} ${h[i].toUpperCase()}</span>`:'').join('')}</div>`;
+}
+
+/* ---------- contrast ---------- */
+const info=(label,html)=>`<button class="info" type="button" aria-label="${label}">i<span class="tip" role="tooltip">${html}</span></button>`;
+/* tooltips live in one fixed layer so scroll containers can't clip them */
+function showTip(b){const t=$('tipl');t.innerHTML=b.querySelector('.tip').innerHTML;t.hidden=false;const r=b.getBoundingClientRect(),w=t.offsetWidth,h=t.offsetHeight;
+  t.style.left=clamp(r.left+r.width/2-w/2,8,innerWidth-w-8)+'px';t.style.top=(r.top-h-8<8?r.bottom+8:r.top-h-8)+'px';b.setAttribute('aria-describedby','tipl')}
+const hideTip=()=>{$('tipl').hidden=true};
+document.addEventListener('mouseover',e=>{const b=e.target.closest('.info');b?showTip(b):hideTip()});
+document.addEventListener('focusin',e=>{const b=e.target.closest('.info');b?showTip(b):hideTip()});
+document.addEventListener('focusout',hideTip);addEventListener('scroll',hideTip,true);
+const INFO_WCAG=info('About the WCAG ratio','<b>WCAG 2 contrast ratio</b>: how far apart the two colours are in brightness, from 1:1 (identical) to 21:1 (black on white). It is the measure accessibility rules and audits use today.<br><br><b>AA</b> 4.5:1, the minimum for body text.<br><b>AAA</b> 7:1, the enhanced level.<br><b>Large</b> 3:1, enough for text 24px and up (19px bold) and for icons, borders and other UI shapes.');
+const INFO_APCA=info('About the APCA score','<b>APCA Lc</b> (lightness contrast): a newer model drafted for WCAG 3. It is closer to how eyes actually see. It knows which colour is the text and which is the background, so light-on-dark and dark-on-light score differently, and it handles dark mode better.<br><br><b>90+</b> any text, even thin and small.<br><b>75</b> body text.<br><b>60</b> large text and UI labels.<br><b>45</b> headlines only.<br><b>Below 45</b> only for borders, dividers and decoration.');
+const THR={wcag:{tip:'These are the WCAG 2 contrast levels. Below them, text gets hard or impossible to read for people with low vision, colour blindness, older eyes, or anyone on a dim screen in sunlight. Pairs under the chosen level fade out in the matrix.<br><br><b>3:1</b> the floor for large text (24px+, or 19px bold) and for non-text UI: icons, input borders, focus rings, chart lines.<br><b>4.5:1</b> AA, the legal and industry baseline for normal body text. Aim for this for anything people read.<br><b>7:1</b> AAA, the enhanced level for long reading, small text and low-vision users.<br><b>All</b> shows every pair, including ones only fit for decoration.',steps:[[0,'All'],[3,'3:1'],[4.5,'4.5:1'],[7,'7:1']]},
+  apca:{tip:'These are the APCA lightness-contrast (Lc) levels, the model drafted for WCAG 3. Lc depends on which colour is the text: light on dark and dark on light score differently, so the matrix reads text ↓ on background →. Pairs under the chosen level fade out.<br><br><b>Lc 30</b> the floor for anything that has to be seen: icons, borders, disabled text, placeholders.<br><b>Lc 45</b> large headlines (about 36px regular or 24px bold) and big UI glyphs.<br><b>Lc 60</b> the minimum for readable content text and UI labels at 16px+.<br><b>Lc 75</b> the preferred level for body text you read in paragraphs.<br><b>All</b> shows every pair, including ones only fit for decoration.',steps:[[0,'All'],[30,'Lc 30'],[45,'Lc 45'],[60,'Lc 60'],[75,'Lc 75']]}};
+
+const minFor=()=>metric()==='apca'?(S.minA??60):S.min;
+function renderThr(){const T=THR[metric()];$('thrinfo').querySelector('.tip').innerHTML=T.tip;
+  $('metseg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===metric()));
+  $('minseg').innerHTML=T.steps.map(([v,l])=>`<button data-v="${v}" class="${v===minFor()?'on':''}">${l}</button>`).join('')}
+function renderMx(){renderThr();const A=metric()==='apca',lim=minFor();
+  const n=S.cols.length,v=S.cols.map((_,i)=>col(i)),h=v.map(hex);
+  if(S.pair[0]>=n||S.pair[1]>=n||S.pair[0]===S.pair[1])S.pair=[Math.max(1,S.cols.findIndex((c,i)=>i&&c.role==='text')),0];
+  let t='<tr><th class="ax">text ↓ bg →</th>'+h.map(x=>`<th><i style="background:${x}"></i></th>`).join('')+'</tr>';
+  for(let r=0;r<n;r++){t+=`<tr><th><i style="background:${h[r]}"></i></th>`;
+    for(let c=0;c<n;c++){if(r===c){t+='<td class="self"></td>';continue}
+      const q=A?Math.abs(apca(v[r],v[c])):wcag(v[r],v[c]);
+      t+=`<td data-r="${r}" data-c="${c}" class="${q<lim?'dim':''}${S.pair[0]===r&&S.pair[1]===c?' on':''}" style="background:${h[c]};color:${h[r]}"><b>Aa</b><span class="mono">${q.toFixed(A?0:1)}</span></td>`}
+    t+='</tr>'}
+  $('mx').innerHTML=t;
+  const[a,b]=S.pair,q=wcag(v[a],v[b]),lc=Math.abs(apca(v[a],v[b]));
+  const g=(ok,txt)=>`<span class="${ok?'pass':'fail'}">${txt}</span>`;
+  $('score').innerHTML=`<div><span class="lbl"><i style="background:${h[a]}"></i> on <i style="background:${h[b]}"></i></span></div><div><b class="mono">${q.toFixed(2)}:1</b><span>WCAG ${g(q>=4.5,'AA')} ${g(q>=7,'AAA')} ${g(q>=3,'Large')}</span>${INFO_WCAG}</div>
+    <div><b class="mono">Lc ${lc.toFixed(0)}</b><span>APCA · ${lc>=90?'<span class="pass">any text</span>':lc>=75?'<span class="pass">body text</span>':lc>=60?'<span class="mid">large / UI text</span>':lc>=45?'<span class="mid">headlines only</span>':'<span class="fail">non-text only</span>'}</span>${INFO_APCA}</div>`;
+}
+$('mx').addEventListener('click',e=>{const td=e.target.closest('td[data-r]');if(!td)return;S.pair=[+td.dataset.r,+td.dataset.c];renderMx();persist()});
+$('minseg').addEventListener('click',e=>{const v=e.target.dataset.v;if(v===undefined)return;if(metric()==='apca')S.minA=+v;else S.min=+v;renderMx();persist()});
+$('metseg').addEventListener('click',e=>{const v=e.target.dataset.v;if(v)setMetric(v)});
+
+/* ---------- export ---------- */
+const FMT={hex:'Hex',css:'CSS hex vars',oklch:'CSS oklch()',swift:'SwiftUI',json:'JSON'};
+function exp(){const h=hexes(),f=S.fmt||'hex',nm=i=>i?S.cols[i].role+(S.cols.filter((c,j)=>j&&j<i&&c.role===S.cols[i].role).length+1):'background';
+  if(f==='hex')return h.join('\n');
+  if(f==='css')return':root {\n'+h.map((x,i)=>`  --${nm(i)}: ${x};`).join('\n')+'\n}';
+  if(f==='oklch')return':root {\n'+S.cols.map((c,i)=>`  --${nm(i)}: oklch(${(c.l*100).toFixed(1)}% ${Math.min(chroma(c,i),maxC(c.l,H(i))).toFixed(3)} ${H(i).toFixed(1)});`).join('\n')+'\n}';
+  if(f==='swift')return'extension Color {\n'+S.cols.map((_,i)=>{const v=col(i);return`    static let ${nm(i)} = Color(red: ${v[0].toFixed(3)}, green: ${v[1].toFixed(3)}, blue: ${v[2].toFixed(3)}) // ${hex(v)}`}).join('\n')+'\n}';
+  return JSON.stringify(Object.fromEntries(h.map((x,i)=>[nm(i),x])),null,2)}
+$('fmt').onclick=e=>openMenu(e.currentTarget,Object.entries(FMT).map(([v,label])=>({v,label})),S.fmt||'hex',v=>{S.fmt=v;render()});$('cpo').onclick=()=>copy(exp());
+
+/* ---------- saved ---------- */
+let saved=[];try{saved=JSON.parse(localStorage.getItem('cw-saved'))||[]}catch(e){}
+/* palettes pinned before saving replaced pins move into Saved once */
+if(hist.some(h=>h.pin)){hist.forEach(h=>{if(h.pin&&!isSaved(h.hx))saved.unshift([...h.hx]);delete h.pin});hist=hist.slice(0,HMAX);try{localStorage.setItem('cw-saved',JSON.stringify(saved));localStorage.setItem('cw-history',JSON.stringify(hist))}catch(e){}}
+function renderSaved(){$('saved').innerHTML=saved.length?saved.map((p,k)=>`<div class="sv"><div class="m" data-k="${k}" tabindex="0" title="Load">${p.map(x=>`<i style="background:${x}"></i>`).join('')}</div><button class="ib" data-d="${k}" title="Delete">${XI}</button></div>`).join(''):'<span class="empty">Nothing saved yet. Use “Save palette”.</span>'}
+$('saved').addEventListener('click',e=>{const m=e.target.closest('.m');if(m)return load(saved[+m.dataset.k]);
+  const d=e.target.closest('[data-d]');if(d){saved.splice(+d.dataset.d,1);storeSaved()}});
+$('saved').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('m'))e.target.click()});
+function storeSaved(){try{localStorage.setItem('cw-saved',JSON.stringify(saved))}catch(e){toast('Could not store in this browser')}renderSaved();renderHist()}
+$('save').onclick=()=>{saved.unshift(hexes());saved=saved.slice(0,60);storeSaved();togglePanel(true);$('pbody').querySelector('.pscroll').scrollTop=0;toast('Saved')};
+
+/* ---------- controls ---------- */
+$('gen').onclick=generate;
+/* back to the starter palette and default settings; saved palettes and history stay. One undo step. */
+$('reset').onclick=()=>{push();const n=undo.length;S=JSON.parse(JSON.stringify(DEF));render();record();undo.length=n;recordRules('Reset to defaults');toast('Reset. ⌘Z brings it back')};
+$('undo').onclick=()=>{if(!undo.length)return;redo.push(JSON.stringify(S));S=JSON.parse(undo.pop());lastR=JSON.stringify(S.R);render();renderRHist()};
+$('redo').onclick=()=>{if(!redo.length)return;undo.push(JSON.stringify(S));S=JSON.parse(redo.pop());lastR=JSON.stringify(S.R);render();renderRHist()};
+$('bgseg').addEventListener('click',e=>{const b=e.target.dataset.b;if(!b)return;S.bg=b;
+  if(b==='custom'){if(!S.pageHex&&!S.pageLink)S.pageLink=S.cols[0].id;openPop()}else closePop();renderSeg();applyPage();persist()});
+/* custom page background: either linked to a palette colour (follows it live) or a fixed hex */
+const pageColour=()=>{const i=S.pageLink?S.cols.findIndex(q=>q.id===S.pageLink):-1;return i>=0?hex(col(i)):S.pageHex||'#202020'};
+function applyPage(){const r=document.documentElement;
+  if(S.bg!=='custom'){r.style.removeProperty('--bg');delete r.dataset.tone;return}
+  const h=pageColour();r.style.setProperty('--bg',h);r.dataset.tone=Y(fromHexRgb(h))>.18?'light':'dark';if(!$('bgpop').hidden)renderPop()}
+const fromHexRgb=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16)/255);
+function renderPop(){const linked=S.cols.findIndex(q=>q.id===S.pageLink);
+  $('pchips').innerHTML=S.cols.map((c,i)=>`<button data-id="${c.id}" aria-pressed="${c.id===S.pageLink}" title="${roleLabel(i)} ${hex(col(i)).toUpperCase()}" style="background:${hex(col(i))}"></button>`).join('');
+  if(document.activeElement!==$('pagehex'))$('pagehex').value=pageColour().toUpperCase();
+  $('pagesw').style.background=pageColour();
+  $('pagenote').textContent=linked>=0?`Following ${roleLabel(linked)}: the page changes as you edit it.`:'Fixed colour. Pick a palette colour above to link it.'}
+function openPop(){const p=$('bgpop'),r=$('bgcustom').getBoundingClientRect();p.hidden=false;renderPop();
+  p.style.top=r.bottom+6+'px';p.style.left=Math.max(8,Math.min(r.right-p.offsetWidth,innerWidth-p.offsetWidth-8))+'px'}
+function closePop(){$('bgpop').hidden=true}
+$('pchips').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;S.pageLink=b.dataset.id;applyPage();persist()});
+/* applied on every keystroke: a change event never fires if the panel closes before the input blurs */
+function setPageHex(v){const o=fromHex(v);if(!o)return false;S.pageHex=hex(rgb(o.l,o.c,o.h));S.pageLink=null;applyPage();persist();return true}
+$('pagehex').addEventListener('input',e=>{const v=e.target.value.trim();if(/^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v))setPageHex(v)});
+$('pagehex').addEventListener('change',e=>{if(!setPageHex(e.target.value)){toast('Not a hex colour');renderPop()}});
+/* focusing the field or clicking its swatch is choosing the fixed colour: unlink at once, keeping the colour shown */
+const toFixed=()=>{if(S.pageLink!=null){setPageHex($('pagehex').value)||setPageHex(pageColour())}};
+$('pagehex').addEventListener('focus',toFixed);
+$('pagesw').addEventListener('click',()=>{toFixed();$('pagehex').focus();$('pagehex').select()});
+$('pagehex').addEventListener('keydown',e=>{if(e.key==='Enter'){setPageHex(e.target.value);e.target.blur()}});
+document.addEventListener('pointerdown',e=>{if(!$('bgpop').hidden&&!e.target.closest('#bgpop')&&!e.target.closest('#bgcustom'))closePop()});
+$('bgpop').addEventListener('keydown',e=>{if(e.key==='Escape'){closePop();$('bgcustom').focus()}});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;
+  const fs=!$('fs').hidden;
+  if(fs&&e.key==='Escape'){e.preventDefault();closeFS()}
+  else if(!fs&&e.key==='Escape'&&drawerTab)drawer(null)
+  else if(!fs&&(e.key==='r'||e.key==='R')&&!e.metaKey&&!e.ctrlKey)toggleRules()
+  else if(!fs&&(e.key==='h'||e.key==='H')&&!e.metaKey&&!e.ctrlKey)togglePanel()
+  else if(e.code==='Space'&&(fs||!e.target.matches('button,[tabindex]'))){e.preventDefault();generate()}
+  else if(!fs&&(e.key==='f'||e.key==='F')&&!e.metaKey&&!e.ctrlKey){openFS()}
+  else if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}
+  else if(e.ctrlKey&&!e.metaKey&&e.key.toLowerCase()==='y'){e.preventDefault();$('redo').click()}
+  else if((e.key==='l'||e.key==='L')&&S.sel){push();S.cols[S.sel].lock=!S.cols[S.sel].lock;render()}});
+
+/* the native button activation on Space keyup would generate a second time in fullscreen */
+document.addEventListener('keyup',e=>{if(e.code==='Space'&&!$('fs').hidden&&!e.target.matches('input,textarea'))e.preventDefault()});
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1600)}
+async function copy(s){try{await navigator.clipboard.writeText(s);toast('Copied')}catch(e){toast('Clipboard blocked')}}
+
+/* ---------- render ---------- */
+function renderSeg(){document.documentElement.dataset.bg=S.bg;
+  $('bgseg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.b===S.bg));}
+function persist(){try{localStorage.setItem('cw-state-3',JSON.stringify(S))}catch(e){}}
+let raf=0;
+function draw(){S.cols.forEach(c=>c.id||(c.id=Math.random().toString(36).slice(2,9)));$('fmt').innerHTML=`<span>${FMT[S.fmt||'hex']}</span>${CHEV}`;applyRules();size();drawWheel();drawOv();renderPal();renderEd();renderMock();renderMx();$('out').textContent=exp();applyPage();renderFS();renderHist()}
+function frame(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;draw()})}
+function render(){renderRules();renderSeg();draw();persist()}
+new ResizeObserver(()=>{const w=W;size();if(W!==w){drawWheel();drawOv()}}).observe(wh);
+
+try{const s=JSON.parse(localStorage.getItem('cw-state-3'));if(s&&s.cols&&s.cols.length>1&&s.R)S=Object.assign(S,s)}catch(e){}
+renderSaved();render();lastR=JSON.stringify(S.R);renderRHist();
+}
+</script>
+</body>
+</html>

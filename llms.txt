@@ -1,0 +1,30 @@
+# Right Proper Colour Wheel
+
+> A free, single-page colour palette generator that assigns every colour a role (background, tones, text, accent) and fits each colour's lightness and saturation to that role, instead of generating every colour at the same brightness and saturation.
+
+Live tool: https://lukfruit.github.io/right-proper-colour-wheel/
+Source: https://github.com/Lukfruit/right-proper-colour-wheel
+Runs entirely in the browser. No account, no tracking, no server. Settings, history and saved palettes stay in the browser's localStorage.
+
+## What it does
+
+- Roles: one background, any number of tones (surfaces/cards), text colours and accents. Each role can be numbered (Tone 2, Text 2, Accent 2).
+- Contrast rule: text and accents get the lightness that makes them readable on the background, measured by one global standard, WCAG 2 contrast ratio (default targets 4.5:1 text, 3:1 accent) or APCA Lc (Lc 60 text, Lc 45 accent). Switching the standard applies from the next generation.
+- Harmony rule: Drift (Coolors-style), complementary, split complementary, analogous, triadic, rectangle, square, monochrome.
+- Role saturation (60-30-10): large areas stay muted, small areas carry the colour.
+- Taper at extremes: saturation is relative to what each lightness can reach (OKLCH gamut), so very dark and very light colours fade toward neutral instead of clipping.
+- Avoid vibration: saturated opposite hues at similar lightness get muted.
+- Generate (Space) with lockable colours; fullscreen mode; palette history (last 30), rule history (last 30), saved palettes; undo/redo.
+- Contrast matrix of every colour pair, in WCAG 2 or APCA.
+- Export: hex list, CSS variables, OKLCH CSS, SwiftUI Color extension, JSON.
+
+## How to use it
+
+1. Press Generate (or Space) until a palette fits; click a colour to edit it, or lock it so it survives generation.
+2. Change a colour's role from the label on its swatch.
+3. Open Rules (left edge) to adjust contrast targets, saturation per role and the other rules.
+4. Copy the export in the format you need.
+
+## Colour model
+
+Colours are computed in OKLCH and converted to sRGB. "Saturation" in the UI is chroma relative to the maximum chroma available at that lightness and hue in sRGB.
