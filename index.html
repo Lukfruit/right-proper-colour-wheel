@@ -843,7 +843,7 @@ function renderSpace(){const m=sp(),D=SP[m],i=S.sel;
     :D.sq?`${D.ch[axes()[0]][0]} runs left to right, ${D.ch[axes()[1]][0].toLowerCase()} bottom to top, with the other channel${m==='cmyk'?'s':''} taken from the selected colour. Dragging a dot moves it as far as the rules allow; with Free move it goes exactly where you drop it. The rules still work in OKLCH underneath.`
     :`Classic ${D.name} wheel, drawn at the selected colour’s ${D.ch[2][0].toLowerCase()}. Distance from centre = ${D.name} saturation. Notice how its hues differ in lightness. Drag empty space or any dot to turn the set; with Free move, a dot moves on its own.`;
   if($('whinfo').dataset.t!==hintTxt){$('whinfo').dataset.t=hintTxt;$('whinfo').innerHTML=info('About this '+(D.sq?'square':'wheel'),hintTxt)}
-  if(D.sq){$('fixlbl').textContent=m==='cmyk'?'Fixed (plus black)':'Fixed';$('fixseg').innerHTML=[0,1,2].map(k=>`<button data-v="${k}" class="${k===fixOf()?'on':''}">${D.ch[k][0]}</button>`).join('')}
+  if(D.sq){$('fixlbl').textContent='Fixed';$('fixseg').innerHTML=[0,1,2].map(k=>`<button data-v="${k}" class="${k===fixOf()?'on':''}">${D.ch[k][0]}</button>`).join('')}
   if(m==='ok')return;const v=vals(i);
   if(!$('ed2').dataset.sp||$('ed2').dataset.sp!==m){$('ed2').dataset.sp=m;
     $('ed2').innerHTML=D.ch.map(([n,mx],k)=>`<span class="lbl">${n}</span><input type="range" data-k="${k}" min="0" max="${mx}" step="${mx>255?.5:mx===255?1:.5}"><output class="mono"></output>`).join('')}
