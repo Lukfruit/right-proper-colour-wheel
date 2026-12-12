@@ -748,7 +748,7 @@ function load(hs){push();const p=hs.map(fromHex).filter(Boolean);S.baseH=p[0].h;
 /* sentences "generate more" appends to the body, in order */
 const MORE=['This is more body text.','It keeps going, one sentence at a time.','Long paragraphs are where low contrast starts to hurt.','Reading this should still feel easy.','If your eyes are working hard, the text colour is too close to the background.','This sentence is here to make the paragraph longer.','So is this one.','Body text does most of the work on a page, so it gets the most careful colour.','Notice how the second text colour feels next to the first.','This line wraps if the paragraph gets wide enough.','Nobody reads this much body text, but some people do.','Those people deserve good contrast too.','This is the point where a real page would add a heading.','It would not end with a sentence about headings.','Still here? The text is probably fine.'];
 /* sentence pairs that only make sense together stay as one unit when shuffled */
-const MORE_UNITS=[[1],[2],[3],[4],[5,6],[7],[8],[9],[10,11],[12,13],[14]];
+const MORE_UNITS=[[0],[1],[2],[3],[4],[5,6],[7],[8],[9],[10,11],[12,13],[14]];
 function morePass(L){if(!L)return MORE;
   let x=L*2654435761>>>0;const rnd=()=>(x=(x+0x6D2B79F5)>>>0,((x^x>>>15)*(x|1)>>>0)/4294967296);
   const u=MORE_UNITS.slice();for(let i=u.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[u[i],u[j]]=[u[j],u[i]]}
