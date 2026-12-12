@@ -36,6 +36,7 @@ header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 24px
 header h1{font-size:15px;font-weight:600;margin:0 auto 0 0;letter-spacing:-.01em}
 button,select,input[type=text]{font:inherit;color:var(--t1);background:var(--s2);border:1px solid var(--ln);border-radius:7px;height:32px;padding:0 12px;cursor:pointer}
 button:hover,select:hover{border-color:var(--t3)}
+button:disabled{opacity:.4;cursor:default;border-color:var(--ln)}
 button.primary{background:var(--t1);color:var(--bg);border-color:var(--t1);font-weight:600}
 button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
 .seg{display:inline-flex;border:1px solid var(--ln);border-radius:7px;overflow:hidden}
@@ -294,7 +295,7 @@ pre{background:var(--s1);border:1px solid var(--ln);border-radius:9px;padding:14
       </div>
 
       <section style="margin-top:32px">
-        <h2>Preview</h2>
+        <div class="flt"><h2 style="margin:0 auto 0 0">Preview</h2><button id="mockreset" title="Back to the short body text">Reset text</button></div>
         <div class="mock" id="mock"></div>
       </section>
       <section style="margin-top:32px">
@@ -762,6 +763,7 @@ function renderMock(){
   const n=S.more|0,paras=[['This is body text. It can be short.']],heads=[''];
   for(let k=0,L=0;k<n;L++){const seq=morePass(L);if(L){heads.push(L%2===0?'This is a heading.':'');paras.push([])}
     for(let j=0;j<seq.length&&k<n;j++,k++)paras[L].push(seq[j])}
+  $('mockreset').disabled=!n;
   const gm=`Or you can generate more by <a href="#" data-a="more" style="color:${h[acc]}">clicking here</a> or pressing G.`;
   const bodyHtml=paras.map((p,i)=>`${heads[i]?`<h4>${heads[i]}</h4>`:''}<p style="color:${t2}">${i?'':`<a style="color:${h[acc]}">This is a link.</a> `}${p.join(' ')}${i===paras.length-1?' '+gm:''}</p>`).join('');
   const cards=(N.length?N:[0]).slice(0,4).map((i,k)=>`<div style="background:${h[i]};color:${best(i)};${i===0?`box-shadow:inset 0 0 0 1px ${t1}`:''}"><small>This is a card on ${roleLabel(i)}</small><b>${['1,284','36','92%','48'][k]}</b><i style="background:${h[acc]};width:${[72,45,92,30][k]}%"></i></div>`).join('');
@@ -773,6 +775,7 @@ function renderMock(){
     <div class="mchips">${S.cols.map((c,i)=>i?`<span style="background:${h[i]};color:${best(i)}">${roleLabel(i)} ${h[i].toUpperCase()}</span>`:'').join('')}</div>`;
 }
 function moreText(){S.more=(S.more|0)+1;renderMock();persist()}
+$('mockreset').onclick=()=>{S.more=0;renderMock();persist()};
 $('mock').addEventListener('click',e=>{if(!e.target.closest('[data-a=more]'))return;e.preventDefault();moreText()});
 
 /* ---------- contrast ---------- */
