@@ -393,8 +393,8 @@ const DEF={baseH:80,sel:0,bg:'dark',min:3,pair:[3,0],drift:[0,.1,.1,.1,-.1],drif
   R:{harmony:{on:true,mode:'drift',spread:20},contrast:{on:true,metric:'apca',text:4.5,accent:3,lcText:60,lcAccent:45},roles:{on:true,text:.2,tone:.45,accent:.95},taper:{on:true},vibe:{on:true}},
   cols:['bg','tone','tone','text','accent'].map(r=>({o:0,l:.5,s:.4,c:.05,role:r,lock:false}))};
 DEF.cols[0].l=.96;DEF.cols[0].s=.3;
-/* paper needs charcoal ink and quiet tones, darker and greyer than the default rules give: set as custom values so the rules stay default */
-Object.assign(DEF.cols[3],{l:.3,m:{l:true}});[[1,.91],[2,.84]].forEach(([i,l])=>Object.assign(DEF.cols[i],{l,s:.18,m:{l:true,s:true}}));
+/* paper needs charcoal ink and quiet tones, darker and greyer than the default rules give. They are held as starter values (p) rather than custom (m), so the rules stay default and the starter palette carries no custom marks; Generate releases them */
+Object.assign(DEF.cols[3],{l:.3,p:{l:true}});[[1,.91],[2,.84]].forEach(([i,l])=>Object.assign(DEF.cols[i],{l,s:.18,p:{l:true,s:true}}));
 let S=JSON.parse(JSON.stringify(DEF));
 const undo=[],redo=[];
 function push(){undo.push(JSON.stringify(S));if(undo.length>100)undo.shift();redo.length=0}
@@ -404,7 +404,7 @@ const col=i=>{const c=S.cols[i];return rgb(c.l,chroma(c,i),H(i))};
 const hexes=()=>S.cols.map((_,i)=>hex(col(i)));
 const ruled=(c,i)=>!(c.lock||i===0);
 /* a dimension the user set by hand: rules leave it alone, but the colour still moves with the base */
-const own=(c,d)=>!!(c.m&&c.m[d]);
+const own=(c,d)=>!!(c.m&&c.m[d]||c.p&&c.p[d]),mine=(c,d)=>!!(c.m&&c.m[d]);
 
 /* ---------- rules ---------- */
 function defaultRoles(){const n=S.cols.length;
@@ -528,7 +528,7 @@ function generate(){
   if(R.harmony.on&&R.harmony.mode==='drift'){newDrift(S.cols.length);R.harmony.spread=Math.round(10+Math.random()*25)}
   else if(R.harmony.on&&HARMONY[R.harmony.mode][2])R.harmony.spread=Math.round(18+Math.random()*45);
   const free=S.cols.map((c,i)=>i).filter(i=>i&&!S.cols[i].lock);
-  free.forEach(i=>delete S.cols[i].m);
+  free.forEach(i=>{delete S.cols[i].m;delete S.cols[i].p});
   if(!R.harmony.on)free.forEach(i=>S.cols[i].o=Math.random()*360);
   if(!R.roles.on)free.forEach(i=>{const c=S.cols[i];c.s=.15+Math.random()*.8;c.c=c.s*maxC(c.l,H(i))});
   if(!R.contrast.on){const ls=free.map((_,k)=>.15+.8*(k+.5)/free.length+(Math.random()-.5)*.1).sort(()=>Math.random()-.5);free.forEach((i,k)=>S.cols[i].l=clamp(ls[k],.05,.98))}
@@ -718,11 +718,11 @@ function renderEd(){
   $('sl').style.setProperty('--tr',grad(t=>rgb(t,c.s*maxC(t,h),h)));
   $('ss').style.setProperty('--tr',grad(t=>rgb(tl,t*maxC(tl,h),h)));
   $('sh').style.setProperty('--tr',grad(t=>rgb(tl,Math.max(c.s,.4)*maxC(tl,t*360),t*360)));
-  const tag=(d,rule)=>on?own(c,d)?'custom':rule?'set by rule':'':'';
+  const tag=(d,rule)=>on?mine(c,d)?'custom':own(c,d)?'':rule?'set by rule':'':'';
   $('tl').textContent=tag('l',R.contrast.on);$('ts').textContent=tag('s',R.roles.on||R.vibe.on);$('th').textContent=tag('h',R.harmony.on);
   if(document.activeElement!==$('hex'))$('hex').value=hex(col(i)).toUpperCase();
-  const mine=['h','s','l'].filter(d=>own(c,d)),NAME={h:'hue',s:'saturation',l:'lightness'};
-  $('note').innerHTML=i===0?'The background drives every unlocked colour.':c.lock?'Locked: frozen exactly, ignores the rules and rotation. Unlock to re-link it.':mine.length?`Custom ${mine.map(d=>NAME[d]).join(', ')}: the rules leave ${mine.length>1?'these':'this'} alone; the colour still rotates with the set. <button id="torules" style="height:26px;padding:0 10px;margin-left:6px">Reset to rules</button>`:'Dragging or editing a slider makes that value custom; the rest stays rule-driven.';
+  const mineD=['h','s','l'].filter(d=>mine(c,d)),NAME={h:'hue',s:'saturation',l:'lightness'};
+  $('note').innerHTML=i===0?'The background drives every unlocked colour.':c.lock?'Locked: frozen exactly, ignores the rules and rotation. Unlock to re-link it.':mineD.length?`Custom ${mineD.map(d=>NAME[d]).join(', ')}: the rules leave ${mineD.length>1?'these':'this'} alone; the colour still rotates with the set. <button id="torules" style="height:26px;padding:0 10px;margin-left:6px">Reset to rules</button>`:'Dragging or editing a slider makes that value custom; the rest stays rule-driven.';
 }
 const DIM={sl:'l',ss:'s',sh:'h'};
 ['sl','ss','sh'].forEach(id=>{const el=$(id);
@@ -905,6 +905,8 @@ function render(){renderRules();renderSeg();draw();persist()}
 new ResizeObserver(()=>{const w=W;size();if(W!==w){drawWheel();drawOv()}}).observe(wh);
 
 try{const s=JSON.parse(localStorage.getItem('cw-state-3'));if(s&&s.cols&&s.cols.length>1&&s.R)S=Object.assign(S,s)}catch(e){}
+/* palettes saved before starter values existed carry the starter's hand-set values as custom: move untouched ones over */
+S.cols.forEach((c,i)=>{const d=DEF.cols[i];if(i&&d&&d.p&&c.m&&!c.p&&Object.keys(d.p).every(k=>c[k]===d[k])&&JSON.stringify(c.m)===JSON.stringify(d.p)){c.p=c.m;delete c.m}});
 renderSaved();render();lastR=JSON.stringify(S.R);renderRHist();
 }
 </script>
