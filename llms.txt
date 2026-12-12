@@ -16,6 +16,7 @@ Runs entirely in the browser. No account, no tracking, no server. Settings, hist
 - Avoid vibration: saturated opposite hues at similar lightness get muted.
 - Generate (Space) with lockable colours; fullscreen mode; palette history (last 30), rule history (last 30), saved palettes; undo/redo.
 - Contrast matrix of every colour pair, in WCAG 2 or APCA.
+- Edit in OKLCH, HSB, HSL, RGB or CMYK. The wheel follows the model: a perceptual OKLCH wheel, classic HSB/HSL wheels, or a two-channel square for RGB and CMYK. The rules always work in OKLCH.
 - Export: hex list, CSS variables, OKLCH CSS, SwiftUI Color extension, JSON.
 
 ## How to use it

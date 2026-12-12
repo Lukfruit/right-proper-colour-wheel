@@ -9,6 +9,7 @@ A colour palette generator where every colour has a job: background, tones, text
 - 60-30-10 role saturation, tapering at extreme lightness, vibration avoidance
 - Lock colours and press Space to generate; fullscreen mode
 - Contrast matrix for every pair; palette and rule history; saved palettes
+- Edit in OKLCH, HSB, HSL, RGB or CMYK, with a matching wheel or channel square
 - Export as hex, CSS variables, OKLCH, SwiftUI or JSON
 
 It is one `index.html` with no build step and no dependencies. Open it in a browser to run it locally.

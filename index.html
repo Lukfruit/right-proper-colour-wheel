@@ -266,9 +266,12 @@ pre{background:var(--s1);border:1px solid var(--ln);border-radius:9px;padding:14
   <div class="top">
     <div>
       <div class="wheel"><canvas id="wh"></canvas><canvas id="ov" aria-label="Colour wheel"></canvas></div>
-      <div class="hint">Drawn at the selected colour’s lightness. Distance from centre = saturation (edge = most that hue can reach). Drag empty space to rotate everything; drag a dot to move that colour.</div>
+      <div class="flt" id="fixrow" style="margin:10px 0 0" hidden><span class="lbl" id="fixlbl"></span><div class="seg" id="fixseg"></div></div>
+      <div class="hint" id="whint"></div>
       <div class="rules" id="rharm"></div>
-      <div class="ed" style="margin-top:22px">
+      <div class="flt" style="margin:22px 0 0"><span class="lbl" style="margin-right:4px">Model</span><div class="seg" id="spseg"></div></div>
+      <div class="ed" id="ed2" hidden></div>
+      <div class="ed" id="ed1">
         <span class="lbl">Lightness<span class="tag" id="tl"></span></span><input type="range" id="sl" min="0" max="1" step="0.002"><output class="mono" id="olv"></output>
         <span class="lbl">Saturation<span class="tag" id="ts"></span></span><input type="range" id="ss" min="0" max="1" step="0.002"><output class="mono" id="osv"></output>
         <span class="lbl">Hue<span class="tag" id="th"></span></span><input type="range" id="sh" min="0" max="359.5" step="0.5"><output class="mono" id="ohv"></output>
@@ -540,22 +543,57 @@ const wh=$('wh'),ov=$('ov'),wx=wh.getContext('2d'),ox=ov.getContext('2d');
 let W=0,R=0,C0=0,drawnL=-1,drawnW=0;
 function size(){const r=wh.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=Math.round(r.width*d);
   if(w&&w!==W){W=ov.width=ov.height=w;C0=W/2;R=W/2-12*d;drawnL=-1}}
+/* edit models: every model is a view onto the same colour; the rules always work in OKLCH underneath */
+const hue6=(r,g,b,mx,d)=>d<1e-9?0:wrap(60*(mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4));
+const SP={
+  ok:{name:'OKLCH'},
+  hsb:{name:'HSB',ch:[['Hue',360,'°'],['Saturation',100,'%'],['Brightness',100,'%']],
+    from:([r,g,b])=>{const mx=Math.max(r,g,b),d=mx-Math.min(r,g,b);return[hue6(r,g,b,mx,d),mx?d/mx*100:0,mx*100]},
+    to:([h,s,v])=>{s/=100;v/=100;return[5,3,1].map(n=>{const k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1))})}},
+  hsl:{name:'HSL',ch:[['Hue',360,'°'],['Saturation',100,'%'],['Lightness',100,'%']],
+    from:([r,g,b])=>{const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn,l=(mx+mn)/2;return[hue6(r,g,b,mx,d),d<1e-9?0:d/(1-Math.abs(2*l-1))*100,l*100]},
+    to:([h,s,l])=>{s/=100;l/=100;const a=s*Math.min(l,1-l);return[0,8,4].map(n=>{const k=(n+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))})}},
+  rgb:{name:'RGB',ch:[['Red',255,''],['Green',255,''],['Blue',255,'']],from:v=>v.map(x=>x*255),to:v=>v.map(x=>x/255),sq:true},
+  cmyk:{name:'CMYK',ch:[['Cyan',100,'%'],['Magenta',100,'%'],['Yellow',100,'%'],['Black',100,'%']],sq:true,
+    from:([r,g,b])=>{const k=1-Math.max(r,g,b);return k>=1-1e-9?[0,0,0,100]:[(1-r-k)/(1-k)*100,(1-g-k)/(1-k)*100,(1-b-k)/(1-k)*100,k*100]},
+    to:([c,m,y,k])=>{k=1-k/100;return[c,m,y].map(x=>(1-x/100)*k)}}};
+const sp=()=>SP[S.space]?S.space:'ok',spDef=()=>SP[sp()];
+/* square models plot two channels; the third (and black, in CMYK) comes from the selected colour */
+const fixOf=()=>S.fix&&S.fix[sp()]!==undefined?S.fix[sp()]:2;
+const axes=()=>[0,1,2].filter(k=>k!==fixOf());
+/* the selected colour's model values are kept while it is being edited, so hue doesn't snap when saturation reaches 0 */
+let edc=null;
+function vals(i){const h=hex(col(i));if(i===S.sel&&edc&&edc.i===i&&edc.sp===sp()&&(edc.pending||edc.hex===h))return edc.v;
+  const v=spDef().from(col(i));if(i===S.sel)edc={i,sp:sp(),hex:h,v};return v}
+function setVals(i,v){const c=S.cols[i],sp_=spDef(),k=sp_.ch.map(x=>x[1]);v=v.map((x,j)=>clamp(x,0,k[j]));
+  const o=fromHex(hex(sp_.to(v).map(x=>clamp(x,0,1))));markOwn(i,'h','s','l');c.l=o.l;c.c=o.c;
+  if(o.c>1e-4){c.s=Math.min(1,o.c/Math.max(maxC(o.l,o.h),1e-4));if(i===0)rotate(o.h-S.baseH);else c.o=wrap(o.h-S.baseH)}else c.s=0;
+  if(i===S.sel)edc={i,sp:sp(),hex:'',v,pending:true}}
 function drawWheel(){
-  const L=S.cols[S.sel].l;if(Math.abs(L-drawnL)<1e-3&&drawnW===W)return;drawnL=L;drawnW=W;
-  const N=720,mc=new Float32Array(N);for(let k=0;k<N;k++)mc[k]=maxC(L,k/2);
-  const q=Math.min(devicePixelRatio||1,2),w=Math.round(W/q),c0=C0/q,Rr=R/q;wh.width=wh.height=w;
-  const img=wx.createImageData(w,w),d=img.data,R2=(Rr+1)**2;
-  for(let y=0;y<w;y++){const dy=y-c0;for(let x=0;x<w;x++){const dx=x-c0,r2=dx*dx+dy*dy;if(r2>R2)continue;
-    const r=Math.sqrt(r2),h=wrap(Math.atan2(dx,-dy)/rad),m=mc[(h*2|0)%N],v=lin(L,r/Rr*m,h),k=(y*w+x)*4;
-    d[k]=enc(Math.max(0,v[0]))*255;d[k+1]=enc(Math.max(0,v[1]))*255;d[k+2]=enc(Math.max(0,v[2]))*255;d[k+3]=Math.min(1,Rr+1-r)*255}}
+  const m=sp(),q=Math.min(devicePixelRatio||1,2),w=Math.round(W/q),c0=C0/q,Rr=R/q;
+  const v=m==='ok'?null:vals(S.sel),key=m==='ok'?'ok'+S.cols[S.sel].l.toFixed(3):m+fixOf()+(SP[m].sq?v.filter((x,k)=>!axes().includes(k)):[v[2]]).map(x=>x.toFixed(1)).join();
+  if(key===drawnL&&drawnW===W)return;drawnL=key;drawnW=W;wh.width=wh.height=w;
+  const img=wx.createImageData(w,w),d=img.data,R2=(Rr+1)**2,put=(k,p,a)=>{d[k]=p[0]*255;d[k+1]=p[1]*255;d[k+2]=p[2]*255;d[k+3]=a*255};
+  if(m==='ok'){const L=S.cols[S.sel].l,N=720,mc=new Float32Array(N);for(let k=0;k<N;k++)mc[k]=maxC(L,k/2);
+    for(let y=0;y<w;y++){const dy=y-c0;for(let x=0;x<w;x++){const dx=x-c0,r2=dx*dx+dy*dy;if(r2>R2)continue;
+      const r=Math.sqrt(r2),h=wrap(Math.atan2(dx,-dy)/rad),u=lin(L,r/Rr*mc[(h*2|0)%N],h);
+      put((y*w+x)*4,u.map(x=>enc(Math.max(0,x))),Math.min(1,Rr+1-r))}}}
+  else if(!SP[m].sq){const to=SP[m].to;
+    for(let y=0;y<w;y++){const dy=y-c0;for(let x=0;x<w;x++){const dx=x-c0,r2=dx*dx+dy*dy;if(r2>R2)continue;
+      const r=Math.sqrt(r2);put((y*w+x)*4,to([wrap(Math.atan2(dx,-dy)/rad),Math.min(1,r/Rr)*100,v[2]]),Math.min(1,Rr+1-r))}}}
+  else{const to=SP[m].to,[ax,ay]=axes(),mx=SP[m].ch[0][1],x0=c0-Rr,u=v.slice();
+    for(let y=0;y<w;y++){const ty=1-(y-x0)/(2*Rr);if(ty<0||ty>1)continue;u[ay]=ty*mx;
+      for(let x=0;x<w;x++){const tx=(x-x0)/(2*Rr);if(tx<0||tx>1)continue;u[ax]=tx*mx;put((y*w+x)*4,to(u),1)}}}
   wx.putImageData(img,0,0);
 }
 const pos=(h,s)=>{const r=clamp(s,0,1)*R;return[C0+r*Math.sin(h*rad),C0-r*Math.cos(h*rad)]};
+function dotPos(i){const m=sp();if(m==='ok')return pos(H(i),S.cols[i].s);const v=vals(i);
+  if(!SP[m].sq)return pos(v[0],v[1]/100);const[ax,ay]=axes(),mx=SP[m].ch[0][1];return[C0-R+v[ax]/mx*2*R,C0+R-v[ay]/mx*2*R]}
 function drawOv(){
   const d=W/400;ox.clearRect(0,0,W,W);
-  const P=S.cols.map((c,i)=>pos(H(i),c.s));
+  const P=S.cols.map((c,i)=>dotPos(i));
   ox.lineWidth=1.25*d;ox.strokeStyle='rgba(0,0,0,.35)';
-  P.forEach(p=>{ox.beginPath();ox.moveTo(C0,C0);ox.lineTo(p[0],p[1]);ox.stroke()});
+  if(!spDef().sq)P.forEach(p=>{ox.beginPath();ox.moveTo(C0,C0);ox.lineTo(p[0],p[1]);ox.stroke()});
   P.map((p,i)=>i).sort((a,b)=>(a===S.sel)-(b===S.sel)).forEach(i=>{
     const p=P[i],c=S.cols[i],r=(i===S.sel?13:i===0?11:9)*d;
     ox.beginPath();ox.arc(p[0],p[1],r+2.5*d,0,7);ox.fillStyle=c.lock&&i?'#ffcf4a':'#fff';ox.fill();
@@ -572,16 +610,18 @@ function setS(c,i,s){c.s=s;c.c=s*maxC(c.l,H(i))}
 function markOwn(i,...dims){const c=S.cols[i];if(!i||c.lock)return;c.m=c.m||{};dims.forEach(d=>c.m[d]=true)}
 ov.addEventListener('pointerdown',e=>{
   size();const[x,y]=ept(e),d=W/400;let bi=-1,bd=1e9;
-  S.cols.forEach((c,i)=>{const p=pos(H(i),c.s),q=Math.hypot(p[0]-x,p[1]-y);if(q<bd){bd=q;bi=i}});
+  S.cols.forEach((c,i)=>{const p=dotPos(i),q=Math.hypot(p[0]-x,p[1]-y);if(q<bd){bd=q;bi=i}});
   push();ov.setPointerCapture(e.pointerId);ov.classList.add('drag');
-  if(bd<18*d){S.sel=bi;drag={i:bi};markOwn(bi,'h','s')}else drag={rot:polar(x,y).h};
+  if(bd<18*d){S.sel=bi;drag={i:bi,v:sp()==='ok'?null:vals(bi).slice()};markOwn(bi,'h','s')}else drag=spDef().sq?{none:1}:{rot:polar(x,y).h};
   render();
 });
 ov.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=ept(e),p=polar(x,y);
+  if(drag.none)return;
   if(drag.rot!==undefined){rotate(p.h-drag.rot);drag.rot=p.h}
+  else if(drag.v){const m=sp(),v=drag.v;if(SP[m].sq){const[ax,ay]=axes(),mx=SP[m].ch[0][1];v[ax]=clamp((x-C0+R)/(2*R),0,1)*mx;v[ay]=clamp((C0+R-y)/(2*R),0,1)*mx}else{v[0]=p.h;v[1]=p.s*100}setVals(drag.i,v.slice())}
   else{const i=drag.i,c=S.cols[i];if(i===0)rotate(p.h-S.baseH);else c.o=wrap(p.h-S.baseH);setS(c,i,p.s)}
   frame()});
-const up=()=>{if(drag){drag=null;ov.classList.remove('drag');render()}};
+const up=()=>{if(drag){drag=null;edc=null;ov.classList.remove('drag');render()}};
 ov.addEventListener('pointerup',up);ov.addEventListener('pointercancel',up);
 
 /* ---------- dropdown: one floating menu shared by every trigger ---------- */
@@ -711,7 +751,7 @@ $('pal').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.c
 /* ---------- editor ---------- */
 const grad=f=>`linear-gradient(90deg,${Array.from({length:13},(_,k)=>hex(f(k/12))).join(',')})`;
 function renderEd(){
-  const i=S.sel,c=S.cols[i],h=H(i),R=S.R,on=ruled(c,i);
+  const i=S.sel,c=S.cols[i],h=H(i),R=S.R,on=ruled(c,i);renderSpace();
   $('sl').value=c.l;$('ss').value=c.s;$('sh').value=h;
   $('olv').textContent=Math.round(c.l*100);$('osv').textContent=Math.round(c.s*100)+'%';$('ohv').textContent=Math.round(h)+'°';
   const tl=Math.max(c.l,.5);
@@ -737,6 +777,25 @@ const DIM={sl:'l',ss:'s',sh:'h'};
 $('hex').addEventListener('change',()=>{const o=fromHex($('hex').value);if(!o){toast('Not a hex colour');renderEd();return}
   push();const i=S.sel,c=S.cols[i];markOwn(i,'h','s','l');c.l=o.l;c.c=o.c;c.s=Math.min(1,o.c/Math.max(maxC(o.l,o.h),1e-4));
   if(i===0)rotate(o.h-S.baseH);else c.o=wrap(o.h-S.baseH);render()});
+function renderSpace(){const m=sp(),D=SP[m],i=S.sel;
+  $('spseg').innerHTML=Object.entries(SP).map(([k,x])=>`<button data-v="${k}" class="${k===m?'on':''}">${x.name}</button>`).join('');
+  $('ed1').hidden=m!=='ok';$('ed2').hidden=m==='ok';$('fixrow').hidden=!D.sq;
+  $('whint').textContent=m==='ok'?'Drawn at the selected colour’s lightness. Distance from centre = saturation (edge = most that hue can reach). Drag empty space to rotate everything; drag a dot to move that colour.'
+    :D.sq?`${D.ch[axes()[0]][0]} runs left to right, ${D.ch[axes()[1]][0].toLowerCase()} bottom to top, with the other channel${m==='cmyk'?'s':''} taken from the selected colour. Drag a dot to move that colour. The rules still work in OKLCH underneath.`
+    :`Classic ${D.name} wheel, drawn at the selected colour’s ${D.ch[2][0].toLowerCase()}. Distance from centre = ${D.name} saturation. Notice how its hues differ in lightness. Drag empty space to rotate everything; drag a dot to move that colour.`;
+  if(D.sq){$('fixlbl').textContent=m==='cmyk'?'Fixed (plus black)':'Fixed';$('fixseg').innerHTML=[0,1,2].map(k=>`<button data-v="${k}" class="${k===fixOf()?'on':''}">${D.ch[k][0]}</button>`).join('')}
+  if(m==='ok')return;const v=vals(i);
+  if(!$('ed2').dataset.sp||$('ed2').dataset.sp!==m){$('ed2').dataset.sp=m;
+    $('ed2').innerHTML=D.ch.map(([n,mx],k)=>`<span class="lbl">${n}</span><input type="range" data-k="${k}" min="0" max="${mx}" step="${mx>255?.5:mx===255?1:.5}"><output class="mono"></output>`).join('')}
+  $('ed2').querySelectorAll('input').forEach(el=>{const k=+el.dataset.k,[,mx,u]=D.ch[k];if(document.activeElement!==el||!edc)el.value=v[k];
+    el.nextElementSibling.textContent=Math.round(v[k])+u;
+    el.style.setProperty('--tr',grad(t=>{const w=v.slice();w[k]=t*mx;return D.to(w).map(x=>clamp(x,0,1))}))})}
+$('spseg').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v||v===sp())return;S.space=v;edc=null;drawnL=-1;render()});
+$('fixseg').addEventListener('click',e=>{const v=e.target.dataset.v;if(v===undefined)return;S.fix=Object.assign({},S.fix,{[sp()]:+v});drawnL=-1;render()});
+$('ed2').addEventListener('pointerdown',e=>{if(e.target.matches('input')){push();vals(S.sel)}});
+$('ed2').addEventListener('keydown',e=>{if(e.target.matches('input')&&!e.repeat&&e.key.startsWith('Arrow'))push()});
+$('ed2').addEventListener('input',e=>{const el=e.target,k=+el.dataset.k,v=vals(S.sel).slice();v[k]=+el.value;setVals(S.sel,v);frame()});
+$('ed2').addEventListener('change',()=>{edc=null;render()});
 $('note').addEventListener('click',e=>{if(e.target.id!=="torules")return;push();delete S.cols[S.sel].m;render()});
 $('cp').onclick=()=>copy(hex(col(S.sel)).toUpperCase());
 $('paste').onclick=()=>{const f=$('imp');f.style.display=f.style.display==='none'?'block':'none';f.focus()};
@@ -899,7 +958,7 @@ function renderSeg(){document.documentElement.dataset.bg=S.bg;
   $('bgseg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.b===S.bg));}
 function persist(){try{localStorage.setItem('cw-state-3',JSON.stringify(S))}catch(e){}}
 let raf=0;
-function draw(){S.cols.forEach(c=>c.id||(c.id=Math.random().toString(36).slice(2,9)));$('fmt').innerHTML=`<span>${FMT[S.fmt||'hex']}</span>${CHEV}`;applyRules();size();drawWheel();drawOv();renderPal();renderEd();renderMock();renderMx();$('out').textContent=exp();applyPage();renderFS();renderHist()}
+function draw(){S.cols.forEach(c=>c.id||(c.id=Math.random().toString(36).slice(2,9)));$('fmt').innerHTML=`<span>${FMT[S.fmt||'hex']}</span>${CHEV}`;applyRules();if(edc&&edc.pending){edc.pending=false;edc.hex=hex(col(edc.i))}size();drawWheel();drawOv();renderPal();renderEd();renderMock();renderMx();$('out').textContent=exp();applyPage();renderFS();renderHist()}
 function frame(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;draw()})}
 function render(){renderRules();renderSeg();draw();persist()}
 new ResizeObserver(()=>{const w=W;size();if(W!==w){drawWheel();drawOv()}}).observe(wh);
