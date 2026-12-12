@@ -206,8 +206,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--t3);transition:.15s}
 .sw[aria-checked=true]{background:var(--t1);border-color:var(--t1)}
 .sw[aria-checked=true]::after{left:18px;background:var(--bg)}
-.sw:disabled{opacity:.5}
-.freerow{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px}.freerow b{font-weight:600}.freerow .lbl{margin-left:auto}
+.freerow{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;min-height:32px}.freerow b{font-weight:600}
+#fixrow{display:flex;align-items:center;gap:8px}.freerow .free{margin-left:auto;display:flex;align-items:center;gap:10px;cursor:pointer}
 .hand{font-size:12px;color:var(--t1);margin:8px 0 0 46px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hand button{height:26px;padding:0 10px}
 .rp .dd{height:28px;padding:0 10px;font-size:12.5px;grid-column:span 2}
 .rp .metsw{grid-column:span 2;justify-self:start}
@@ -271,8 +271,7 @@ pre{background:var(--s1);border:1px solid var(--ln);border-radius:9px;padding:14
   <div class="top">
     <div>
       <div class="wheel"><canvas id="wh"></canvas><canvas id="ov" aria-label="Colour wheel"></canvas></div>
-      <div class="freerow"><button class="sw" role="switch" id="freesw" aria-checked="false" aria-label="Free move"></button><b>Free move</b><span class="lbl" id="freelbl"></span></div>
-      <div class="flt" id="fixrow" style="margin:10px 0 0" hidden><span class="lbl" id="fixlbl"></span><div class="seg" id="fixseg"></div></div>
+      <div class="freerow"><span id="fixrow" hidden><span class="lbl" id="fixlbl"></span><div class="seg" id="fixseg"></div></span><label class="free"><button class="sw" role="switch" id="freesw" aria-checked="false" aria-label="Free move"></button><b>Free move</b></label></div>
       <div class="hint" id="whint"></div>
       <div class="rules" id="rharm"></div>
       <div class="flt" style="margin:22px 0 0"><span class="lbl" style="margin-right:4px">Model</span><div class="seg" id="spseg"></div></div>
@@ -631,15 +630,22 @@ let drag=null;
 /* free move: manual switch, or held Alt/Option for the length of the press */
 let altHeld=false;const freeOn=e=>!!S.free||altHeld||!!(e&&e.altKey);
 /* a drag that follows the rules: the harmony keeps its geometry, so the set turns together (or, for harmonies with a spread, the spread follows the dot); saturation stays with the role rule */
-function ruleDrag(p){const i=drag.i,c=S.cols[i],R=S.R,f=HARMONY[R.harmony.mode][1],dh=p.h-drag.last;drag.last=p.h;
+function ruleDrag(p,x,y){const i=drag.i,c=S.cols[i],R=S.R,f=HARMONY[R.harmony.mode][1],m=sp();
+  /* other models: read the colour under the pointer, convert it to OKLCH, and take only what the rules leave free */
+  let th=p.h,tc=null;
+  if(m!=='ok'){const D=SP[m],v=vals(i).slice();
+    if(D.sq){const[ax,ay]=axes(),mx=D.ch[0][1];v[ax]=clamp((x-C0+R0())/(2*R0()),0,1)*mx;v[ay]=clamp((C0+R0()-y)/(2*R0()),0,1)*mx}else{v[0]=p.h;v[1]=p.s*100}
+    tc=fromHex(hex(D.to(v).map(q=>clamp(q,0,1))));th=tc.c>2e-3?tc.h:null}
   const governed=R.harmony.on&&i<f(R.harmony.spread).length&&!own(c,'h');
-  if(governed&&drag.spread){const t=wrap(p.h-S.baseH);let best=R.harmony.spread,bd=1e9;
-    for(let s=5;s<=90;s+=.5){const q=Math.abs(((f(s)[i]-t)%360+540)%360-180);if(q<bd){bd=q;best=s}}R.harmony.spread=Math.round(best)}
-  else if(governed)rotate(dh);else c.o=wrap(c.o+dh);
-  if(sp()==='ok'&&!R.roles.on&&!R.vibe.on&&!own(c,'s'))setS(c,i,p.s)}
-function renderFree(){const sq=!!spDef().sq,on=sq||freeOn(),el=$('freesw');el.setAttribute('aria-checked',on);el.disabled=sq;
-  el.title=sq?'The square always moves one colour by hand':'';
-  $('freelbl').textContent=sq?'always on in the square':S.free?'drags ignore the rules':`or hold ${MAC?'⌥':'Alt'}`}
+  if(th!==null){
+    if(governed&&drag.spread){const t=wrap(th-S.baseH);let best=R.harmony.spread,bd=1e9;
+      for(let s=5;s<=90;s+=.5){const q=Math.abs(((f(s)[i]-t)%360+540)%360-180);if(q<bd){bd=q;best=s}}R.harmony.spread=Math.round(best)}
+    else{const dh=m==='ok'?p.h-drag.last:((th-H(i))%360+540)%360-180;if(governed)rotate(dh);else c.o=wrap(c.o+dh)}}
+  drag.last=p.h;
+  if(!R.roles.on&&!R.vibe.on&&!own(c,'s'))setS(c,i,m==='ok'?p.s:Math.min(1,tc.c/Math.max(maxC(tc.l,tc.h),1e-4)));
+  if(m!=='ok'&&!R.contrast.on&&!own(c,'l'))c.l=tc.l}
+const R0=()=>R;
+function renderFree(){const el=$('freesw');el.setAttribute('aria-checked',freeOn());el.closest('.free').title=`Drag one colour off the rules. Or hold ${MAC?'⌥':'Alt'} while dragging.`}
 $('freesw').onclick=()=>{S.free=!S.free;renderFree();persist()};
 addEventListener('keydown',e=>{if(e.key==='Alt'&&!altHeld){altHeld=true;renderFree()}});
 addEventListener('keyup',e=>{if(e.key==='Alt'){altHeld=false;renderFree()}});
@@ -653,15 +659,15 @@ ov.addEventListener('pointerdown',e=>{
   size();const[x,y]=ept(e),d=W/400;let bi=-1,bd=1e9;
   S.cols.forEach((c,i)=>{const p=dotPos(i),q=Math.hypot(p[0]-x,p[1]-y);if(q<bd){bd=q;bi=i}});
   push();ov.setPointerCapture(e.pointerId);ov.classList.add('drag');
-  if(bd<18*d){S.sel=bi;const free=freeOn(e)||!!spDef().sq,c=S.cols[bi];
+  if(bd<18*d){S.sel=bi;const free=freeOn(e),c=S.cols[bi];
     if(bi===0||c.lock||free){drag={i:bi,v:sp()==='ok'?null:vals(bi).slice()};if(free)markOwn(bi,'h','s')}
-    else{const f=HARMONY[S.R.harmony.mode][1];drag={i:bi,rule:1,last:polar(x,y).h,spread:sp()==='ok'&&HARMONY[S.R.harmony.mode][2]&&S.R.harmony.mode!=='drift'&&f(5)[bi]!==undefined&&f(5)[bi]!==f(90)[bi]}}}
+    else{const f=HARMONY[S.R.harmony.mode][1];drag={i:bi,rule:1,last:polar(x,y).h,spread:HARMONY[S.R.harmony.mode][2]&&S.R.harmony.mode!=='drift'&&f(5)[bi]!==undefined&&f(5)[bi]!==f(90)[bi]}}}
   else drag=spDef().sq?{none:1}:{rot:polar(x,y).h};
   render();
 });
 ov.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=ept(e),p=polar(x,y);
   if(drag.none)return;
-  if(drag.rule){ruleDrag(p);frame();return}
+  if(drag.rule){ruleDrag(p,x,y);frame();return}
   if(drag.rot!==undefined){rotate(p.h-drag.rot);drag.rot=p.h}
   else if(drag.v){const m=sp(),v=drag.v;if(SP[m].sq){const[ax,ay]=axes(),mx=SP[m].ch[0][1];v[ax]=clamp((x-C0+R)/(2*R),0,1)*mx;v[ay]=clamp((C0+R-y)/(2*R),0,1)*mx}else{v[0]=p.h;v[1]=p.s*100}setVals(drag.i,v.slice())}
   else{const i=drag.i,c=S.cols[i];if(i===0)rotate(p.h-S.baseH);else c.o=wrap(p.h-S.baseH);setS(c,i,p.s)}
@@ -829,7 +835,7 @@ function renderSpace(){const m=sp(),D=SP[m],i=S.sel;
   $('spseg').innerHTML=Object.entries(SP).map(([k,x])=>`<button data-v="${k}" class="${k===m?'on':''}">${x.name}</button>`).join('');
   $('ed1').hidden=m!=='ok';$('ed2').hidden=m==='ok';$('fixrow').hidden=!D.sq;
   $('whint').textContent=m==='ok'?'Drawn at the selected colour’s lightness. Distance from centre = saturation (edge = most that hue can reach). Drag empty space or any dot to turn the set; with Free move, a dot moves on its own.'
-    :D.sq?`${D.ch[axes()[0]][0]} runs left to right, ${D.ch[axes()[1]][0].toLowerCase()} bottom to top, with the other channel${m==='cmyk'?'s':''} taken from the selected colour. Dragging a dot moves that colour by hand. The rules still work in OKLCH underneath.`
+    :D.sq?`${D.ch[axes()[0]][0]} runs left to right, ${D.ch[axes()[1]][0].toLowerCase()} bottom to top, with the other channel${m==='cmyk'?'s':''} taken from the selected colour. Dragging a dot moves it as far as the rules allow; with Free move it goes exactly where you drop it. The rules still work in OKLCH underneath.`
     :`Classic ${D.name} wheel, drawn at the selected colour’s ${D.ch[2][0].toLowerCase()}. Distance from centre = ${D.name} saturation. Notice how its hues differ in lightness. Drag empty space or any dot to turn the set; with Free move, a dot moves on its own.`;
   if(D.sq){$('fixlbl').textContent=m==='cmyk'?'Fixed (plus black)':'Fixed';$('fixseg').innerHTML=[0,1,2].map(k=>`<button data-v="${k}" class="${k===fixOf()?'on':''}">${D.ch[k][0]}</button>`).join('')}
   if(m==='ok')return;const v=vals(i);
