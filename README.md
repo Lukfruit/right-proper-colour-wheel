@@ -16,4 +16,6 @@ It is one `index.html` with no build step and no dependencies. Open it in a brow
 
 ## Contributing
 
-Fork the repo, change `index.html`, and open a pull request.
+To suggest a change, [open a suggestion](https://github.com/Lukfruit/right-proper-colour-wheel/issues/new?template=suggestion.yml) and describe it in your own words.
+
+To make the change yourself, fork the repo, change `index.html`, and open a pull request.

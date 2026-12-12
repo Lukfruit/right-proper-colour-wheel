@@ -1,0 +1,27 @@
+name: Suggest a change
+description: Something you'd like added, changed or fixed. No technical knowledge needed.
+title: "Suggestion: "
+labels: ["suggestion"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like changed?
+      description: Describe it in your own words. Mention the part of the page if you can.
+      placeholder: "For example: the contrast grid is hard to read on my phone."
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why?
+      description: What were you trying to do, and what got in the way?
+    validations:
+      required: false
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: Optional. Drag an image into this box.
+    validations:
+      required: false
