@@ -1,27 +1,29 @@
 name: Suggest a change
-description: Something you'd like added, changed or fixed. No technical knowledge needed.
-title: "Suggestion: "
+description: Got an idea, a gripe, or found something broken? Chuck it in here.
+title: "idea: "
 labels: ["suggestion"]
 body:
+  - type: markdown
+    attributes:
+      value: No need to be polite or thorough. One line is plenty.
   - type: textarea
     id: what
     attributes:
-      label: What would you like changed?
-      description: Describe it in your own words. Mention the part of the page if you can.
-      placeholder: "For example: the contrast grid is hard to read on my phone."
+      label: What's bugging you, or what do you want?
+      placeholder: "the contrast grid is tiny on my phone pls fix"
     validations:
       required: true
   - type: textarea
-    id: why
+    id: more
     attributes:
-      label: Why?
-      description: What were you trying to do, and what got in the way?
+      label: Anything else? (optional)
+      placeholder: "rant here"
     validations:
       required: false
   - type: textarea
     id: screenshot
     attributes:
-      label: Screenshot
-      description: Optional. Drag an image into this box.
+      label: Pic? (optional)
+      description: Drag one in if it helps.
     validations:
       required: false
