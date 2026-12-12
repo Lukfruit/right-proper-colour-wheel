@@ -490,9 +490,14 @@ $('hist').addEventListener('click',onHist);$('fshistory').addEventListener('clic
 
 /* ---------- fullscreen: palette + generate only ---------- */
 function renderFS(){if($('fs').hidden)return;$('fshmode').innerHTML=`<span>${S.R.harmony.on?HARMONY[S.R.harmony.mode][0]:'Harmony off'}</span>${CHEV}`;
-  $('fscols').innerHTML=S.cols.map((c,i)=>{const v=col(i),h=hex(v);return`<div class="fscol" data-a="lock" data-i="${i}" title="Click to ${c.lock?'unlock':'lock'}" style="background:${h};color:${ink(v)}">
-    <div class="acts"><button class="ib${c.lock?' on':''}" data-a="lock" data-i="${i}" title="${c.lock?'Unlock':'Lock'}" aria-pressed="${c.lock}">${c.lock?LOCK:UNLOCK}</button>${i&&S.cols.length>2?`<button class="ib" data-a="del" data-i="${i}" title="Remove">${XI}</button>`:''}</div>
-    <span class="rl">${roleLabel(i)}</span><button class="hx" data-c="${h.toUpperCase()}" title="Copy">${h.toUpperCase()}</button></div>`}).join('')+(S.cols.length<10?'<button class="fsadd" data-a="add" title="Add colour" aria-label="Add colour">+</button>':'')}
+  /* existing columns are updated in place, so the one under the mouse keeps its hover width through Generate */
+  const box=$('fscols'),olds=[...box.querySelectorAll('.fscol')],add=S.cols.length<10;
+  const inner=(c,i,h)=>`<div class="acts"><button class="ib${c.lock?' on':''}" data-a="lock" data-i="${i}" title="${c.lock?'Unlock':'Lock'}" aria-pressed="${c.lock}">${c.lock?LOCK:UNLOCK}</button>${i&&S.cols.length>2?`<button class="ib" data-a="del" data-i="${i}" title="Remove">${XI}</button>`:''}</div>
+    <span class="rl">${roleLabel(i)}</span><button class="hx" data-c="${h.toUpperCase()}" title="Copy">${h.toUpperCase()}</button>`;
+  if(olds.length!==S.cols.length||!!box.querySelector('.fsadd')!==add){
+    box.innerHTML=S.cols.map((c,i)=>`<div class="fscol" data-a="lock"></div>`).join('')+(add?'<button class="fsadd" data-a="add" title="Add colour" aria-label="Add colour">+</button>':'')}
+  box.querySelectorAll('.fscol').forEach((el,i)=>{const c=S.cols[i],v=col(i),h=hex(v);el.dataset.i=i;el.title=`Click to ${c.lock?'unlock':'lock'}`;
+    el.style.background=h;el.style.color=ink(v);const html=inner(c,i,h);if(el._html!==html){el.innerHTML=html;el._html=html}})}
 $('fshmode').onclick=e=>pickHarmony(e.currentTarget);
 /* clicking anywhere on a column locks it; the hex and the buttons inside keep their own jobs */
 $('fscols').addEventListener('click',e=>{const c=e.target.closest('[data-c]'),a=c?null:e.target.closest('[data-a]');
