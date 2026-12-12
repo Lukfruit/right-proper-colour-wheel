@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Right Proper Colour Wheel: role-based colour palette generator with WCAG and APCA contrast</title>
+<title>Right Proper Colour Wheel</title>
 <meta name="description" content="Free colour palette generator that gives each colour a role: background, tones, text and accent. Contrast is fitted to WCAG 2 or APCA, saturation follows the 60-30-10 rule, and harmonies range from Coolors-style drift to complementary and triadic.">
 <link rel="canonical" href="https://lukfruit.github.io/right-proper-colour-wheel/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#161616">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23F6F1EA'/%3E%3Cpath d='M16 2a14 14 0 0 1 0 28z' fill='%23312D27'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%235386F9'/%3E%3C/svg%3E">
+<link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23F6F1EA'/%3E%3Cpath d='M16 2a14 14 0 0 1 0 28z' fill='%23312D27'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%235386F9'/%3E%3C/svg%3E">
 <link rel="alternate" type="text/plain" href="https://lukfruit.github.io/right-proper-colour-wheel/llms.txt" title="LLM-readable description">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Right Proper Colour Wheel">
@@ -253,7 +253,7 @@ pre{background:var(--s1);border:1px solid var(--ln);border-radius:9px;padding:14
 </head>
 <body>
 <header>
-  <h1>Right Proper Colour Wheel</h1>
+  <h1 id="apptitle">Right Proper Colour Wheel</h1>
   <button class="primary" id="gen" title="Space">Generate</button>
   <div class="seg"><button id="undo" title="Undo (⌘Z)" aria-label="Undo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4L3 7l3 3"/><path d="M3 7h6.5a3.5 3.5 0 0 1 0 7H8"/></svg></button><button id="redo" title="Redo (⇧⌘Z)" aria-label="Redo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 4l3 3-3 3"/><path d="M13 7H6.5a3.5 3.5 0 0 0 0 7H8"/></svg></button><button id="reset" title="Reset everything (saved palettes and history are kept)" aria-label="Reset"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 8a4.5 4.5 0 1 0 1.3-3.2"/><path d="M4.5 2v3h3"/></svg></button></div>
   <button id="fsbtn" title="Fullscreen palette (F)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-2px;margin-right:6px"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>Fullscreen</button>
@@ -584,8 +584,17 @@ function drawWheel(){
   else{const to=SP[m].to,[ax,ay]=axes(),mx=SP[m].ch[0][1],x0=c0-Rr,u=v.slice();
     for(let y=0;y<w;y++){const ty=1-(y-x0)/(2*Rr);if(ty<0||ty>1)continue;u[ay]=ty*mx;
       for(let x=0;x<w;x++){const tx=(x-x0)/(2*Rr);if(tx<0||tx>1)continue;u[ax]=tx*mx;put((y*w+x)*4,to(u),1)}}}
-  wx.putImageData(img,0,0);
+  wx.putImageData(img,0,0);brand();
 }
+/* the tab title and icon follow the picker: a wheel for the polar models, a square for RGB and CMYK */
+const fav=document.createElement('canvas');fav.width=fav.height=64;
+function brand(){const sq=!!spDef().sq,t='Right Proper Colour '+(sq?'Square':'Wheel');
+  if(document.title!==t){document.title=t;$('apptitle').textContent=t}
+  const g=fav.getContext('2d');g.clearRect(0,0,64,64);g.save();g.beginPath();
+  if(sq)g.roundRect(4,4,56,56,10);else g.arc(32,32,30,0,7);g.clip();
+  const c=wh.width/2,rr=R*wh.width/W;
+  if(sq)g.drawImage(wh,c-rr,c-rr,2*rr,2*rr,4,4,56,56);else g.drawImage(wh,c-rr,c-rr,2*rr,2*rr,2,2,60,60);
+  g.restore();$('favicon').href=fav.toDataURL('image/png')}
 const pos=(h,s)=>{const r=clamp(s,0,1)*R;return[C0+r*Math.sin(h*rad),C0-r*Math.cos(h*rad)]};
 function dotPos(i){const m=sp();if(m==='ok')return pos(H(i),S.cols[i].s);const v=vals(i);
   if(!SP[m].sq)return pos(v[0],v[1]/100);const[ax,ay]=axes(),mx=SP[m].ch[0][1];return[C0-R+v[ax]/mx*2*R,C0+R-v[ay]/mx*2*R]}
