@@ -207,7 +207,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .sw[aria-checked=true]{background:var(--t1);border-color:var(--t1)}
 .sw[aria-checked=true]::after{left:18px;background:var(--bg)}
 .freerow{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;min-height:32px}.freerow b{font-weight:600}
-#fixrow{display:flex;align-items:center;gap:8px}#whinfo .info{margin-left:0}
+#fixrow{display:flex;align-items:center;gap:8px}/* the info button sits over the picker but lets every press through to it; hover is detected from the canvas instead */
+.wheelinfo{position:absolute;top:20px;right:20px;pointer-events:none}.wheelinfo .info{margin:0;pointer-events:none;background:var(--s1)}.wheelinfo .info.hov{color:var(--t1);border-color:var(--t1)}
 .freerow kbd{font:11px ui-monospace,monospace;color:var(--t2);padding:1px 5px;border:1px solid var(--ln);border-radius:4px;margin-left:-4px}.freerow .free{margin-left:auto;display:flex;align-items:center;gap:10px;cursor:pointer}
 .hand{font-size:12px;color:var(--t1);margin:8px 0 0 46px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hand button{height:26px;padding:0 10px}
 .rp .dd{height:28px;padding:0 10px;font-size:12.5px;grid-column:span 2}
@@ -271,8 +272,8 @@ pre{background:var(--s1);border:1px solid var(--ln);border-radius:9px;padding:14
 <main>
   <div class="top">
     <div>
-      <div class="wheel"><canvas id="wh"></canvas><canvas id="ov" aria-label="Colour wheel"></canvas></div>
-      <div class="freerow"><span id="fixrow" hidden><span class="lbl" id="fixlbl"></span><div class="seg" id="fixseg"></div></span><span id="whinfo"></span><label class="free"><button class="sw" role="switch" id="freesw" aria-checked="false" aria-label="Free move"></button><b>Free move</b><kbd id="freekey"></kbd></label></div>
+      <div class="wheel"><canvas id="wh"></canvas><canvas id="ov" aria-label="Colour wheel"></canvas><span class="wheelinfo" id="whinfo"></span></div>
+      <div class="freerow"><span id="fixrow" hidden><span class="lbl" id="fixlbl"></span><div class="seg" id="fixseg"></div></span><label class="free"><button class="sw" role="switch" id="freesw" aria-checked="false" aria-label="Free move"></button><b>Free move</b><kbd id="freekey"></kbd></label></div>
       <div class="rules" id="rharm"></div>
       <div class="flt" style="margin:22px 0 0"><span class="lbl" style="margin-right:4px">Model</span><div class="seg" id="spseg"></div></div>
       <div class="ed" id="ed2" hidden></div>
@@ -672,6 +673,10 @@ ov.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=ept(e),p=polar(
   else if(drag.v){const m=sp(),v=drag.v;if(SP[m].sq){const[ax,ay]=axes(),mx=SP[m].ch[0][1];v[ax]=clamp((x-C0+R)/(2*R),0,1)*mx;v[ay]=clamp((C0+R-y)/(2*R),0,1)*mx}else{v[0]=p.h;v[1]=p.s*100}setVals(drag.i,v.slice())}
   else{const i=drag.i,c=S.cols[i];if(i===0)rotate(p.h-S.baseH);else c.o=wrap(p.h-S.baseH);setS(c,i,p.s)}
   frame()});
+function infoHover(e){const b=$('whinfo').querySelector('.info');if(!b)return;const r=b.getBoundingClientRect(),on=!drag&&e.clientX>=r.left-4&&e.clientX<=r.right+4&&e.clientY>=r.top-4&&e.clientY<=r.bottom+4;
+  if(on!==b.classList.contains('hov')){b.classList.toggle('hov',on);on?showTip(b):hideTip()}}
+ov.addEventListener('pointermove',infoHover);ov.addEventListener('pointerleave',e=>{const b=$('whinfo').querySelector('.info.hov');if(b){b.classList.remove('hov');hideTip()}});
+ov.addEventListener('pointerdown',()=>{const b=$('whinfo').querySelector('.info.hov');if(b){b.classList.remove('hov');hideTip()}});
 const up=()=>{if(drag){const was=drag.rule;drag=null;edc=null;if(was)recordRules();ov.classList.remove('drag');render()}};
 ov.addEventListener('pointerup',up);ov.addEventListener('pointercancel',up);
 
