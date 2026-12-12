@@ -4,25 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Right Proper Colour Wheel</title>
-<meta name="description" content="Free colour palette generator that gives each colour a role: background, tones, text and accent. Contrast is fitted to WCAG 2 or APCA, saturation follows the 60-30-10 rule, and harmonies range from Coolors-style drift to complementary and triadic.">
+<meta name="description" content="Free colour palette generator that gives each colour a role: background, tones, text and accent. Contrast is fitted to WCAG 2 or APCA, saturation follows the 60-30-10 rule, and harmonies include Coolors-style drift, complementary and triadic.">
 <link rel="canonical" href="https://lukfruit.github.io/right-proper-colour-wheel/">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#161616">
-<link rel="icon" id="favicon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23F6F1EA'/%3E%3Cpath d='M16 2a14 14 0 0 1 0 28z' fill='%23312D27'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%235386F9'/%3E%3C/svg%3E">
+<link rel="icon" id="favicon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="alternate" type="text/plain" href="https://lukfruit.github.io/right-proper-colour-wheel/llms.txt" title="LLM-readable description">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Right Proper Colour Wheel">
-<meta property="og:description" content="Free colour palette generator that gives each colour a role: background, tones, text and accent. Contrast is fitted to WCAG 2 or APCA, saturation follows the 60-30-10 rule, and harmonies range from Coolors-style drift to complementary and triadic.">
+<meta property="og:description" content="Free colour palette generator that gives each colour a role: background, tones, text and accent. Contrast is fitted to WCAG 2 or APCA, saturation follows the 60-30-10 rule, and harmonies include Coolors-style drift, complementary and triadic.">
 <meta property="og:url" content="https://lukfruit.github.io/right-proper-colour-wheel/">
 <meta property="og:image" content="https://lukfruit.github.io/right-proper-colour-wheel/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Right Proper Colour Wheel">
-<meta name="twitter:description" content="Free colour palette generator that gives each colour a role: background, tones, text and accent. Contrast is fitted to WCAG 2 or APCA, saturation follows the 60-30-10 rule, and harmonies range from Coolors-style drift to complementary and triadic.">
+<meta name="twitter:description" content="Free colour palette generator that gives each colour a role: background, tones, text and accent. Contrast is fitted to WCAG 2 or APCA, saturation follows the 60-30-10 rule, and harmonies include Coolors-style drift, complementary and triadic.">
 <meta name="twitter:image" content="https://lukfruit.github.io/right-proper-colour-wheel/og.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"Right Proper Colour Wheel","url":"https://lukfruit.github.io/right-proper-colour-wheel/","description":"Free colour palette generator that gives each colour a role: background, tones, text and accent. Contrast is fitted to WCAG 2 or APCA, saturation follows the 60-30-10 rule, and harmonies range from Coolors-style drift to complementary and triadic.","applicationCategory":"DesignApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"codeRepository":"https://github.com/Lukfruit/right-proper-colour-wheel","featureList":["Role-based palettes: background, tones, text and accent","Contrast fitted to WCAG 2 ratios or APCA Lc","Harmonies: drift, complementary, split complementary, analogous, triadic, rectangle, square, monochrome","Per-role saturation (60-30-10), tapering at extreme lightness, vibration avoidance","Lockable colours and Space-bar generation in fullscreen","Contrast matrix for every colour pair","Export as hex, CSS variables, OKLCH, SwiftUI or JSON","Palette and rule history, saved palettes"]}
+{"@context":"https://schema.org","@type":"WebApplication","name":"Right Proper Colour Wheel","url":"https://lukfruit.github.io/right-proper-colour-wheel/","description":"Free colour palette generator that gives each colour a role: background, tones, text and accent. Contrast is fitted to WCAG 2 or APCA, saturation follows the 60-30-10 rule, and harmonies include Coolors-style drift, complementary and triadic.","applicationCategory":"DesignApplication","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"codeRepository":"https://github.com/Lukfruit/right-proper-colour-wheel","featureList":["Role-based palettes: background, tones, text and accent","Contrast fitted to WCAG 2 ratios or APCA Lc","Harmonies: drift, complementary, split complementary, analogous, triadic, rectangle, square, monochrome","Per-role saturation (60-30-10), tapering at extreme lightness, vibration avoidance","Lockable colours and Space-bar generation in fullscreen","Contrast matrix for every colour pair","Export as hex, CSS variables, OKLCH, SwiftUI or JSON","Palette and rule history, saved palettes"]}
 </script>
 <style>
 :root{--bg:#161616;--s1:#1e1e1e;--s2:#262626;--ln:#303030;--t1:#ededed;--t2:#a3a3a3;--t3:#6e6e6e;--hi:#ffffff}
@@ -255,8 +256,8 @@ pre{background:var(--s1);border:1px solid var(--ln);border-radius:9px;padding:14
 <body>
 <header>
   <h1 id="apptitle">Right Proper Colour Wheel</h1>
-  <button class="primary" id="gen" title="Space">Generate</button>
-  <div class="seg"><button id="undo" title="Undo (⌘Z)" aria-label="Undo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4L3 7l3 3"/><path d="M3 7h6.5a3.5 3.5 0 0 1 0 7H8"/></svg></button><button id="redo" title="Redo (⇧⌘Z)" aria-label="Redo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 4l3 3-3 3"/><path d="M13 7H6.5a3.5 3.5 0 0 0 0 7H8"/></svg></button><button id="reset" title="Reset everything (saved palettes and history are kept)" aria-label="Reset"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 8a4.5 4.5 0 1 0 1.3-3.2"/><path d="M4.5 2v3h3"/></svg></button></div>
+  <button class="primary" id="gen" title="Generate (Space)">Generate</button>
+  <div class="seg"><button id="undo" title="Undo (⌘Z)" data-keys="undo" aria-label="Undo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4L3 7l3 3"/><path d="M3 7h6.5a3.5 3.5 0 0 1 0 7H8"/></svg></button><button id="redo" title="Redo (⇧⌘Z)" data-keys="redo" aria-label="Redo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 4l3 3-3 3"/><path d="M13 7H6.5a3.5 3.5 0 0 0 0 7H8"/></svg></button><button id="reset" title="Reset everything (saved palettes and history are kept)" aria-label="Reset"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 8a4.5 4.5 0 1 0 1.3-3.2"/><path d="M4.5 2v3h3"/></svg></button></div>
   <button id="fsbtn" title="Fullscreen palette (F)"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-2px;margin-right:6px"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/></svg>Fullscreen</button>
   <div class="seg" id="bgseg" aria-label="Page background">
     <button data-b="dark">Dark</button><button data-b="grey">Grey</button><button data-b="light">Light</button><button data-b="custom" id="bgcustom" aria-haspopup="dialog">Custom</button>
@@ -326,7 +327,7 @@ pre{background:var(--s1);border:1px solid var(--ln);border-radius:9px;padding:14
   </div>
   <div class="fsbar">
     <button class="primary" id="fsgen">Generate<kbd>Space</kbd></button><button class="dd" id="fshmode" aria-haspopup="listbox" title="Harmony"></button>
-    <div class="seg"><button id="fsundo" title="Undo (⌘Z)" aria-label="Undo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4L3 7l3 3"/><path d="M3 7h6.5a3.5 3.5 0 0 1 0 7H8"/></svg></button></div>
+    <div class="seg"><button id="fsundo" title="Undo (⌘Z)" data-keys="undo" aria-label="Undo"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4L3 7l3 3"/><path d="M3 7h6.5a3.5 3.5 0 0 1 0 7H8"/></svg></button></div>
     <div class="hist" id="fshistory"></div>
     <button id="fsx" title="Exit (Esc)">Exit</button>
   </div>
@@ -591,20 +592,15 @@ function drawWheel(){
 const fav=document.createElement('canvas');fav.width=fav.height=64;
 function brand(){const sq=!!spDef().sq,t='Right Proper Colour '+(sq?'Square':'Wheel');
   if(document.title!==t){document.title=t;$('apptitle').textContent=t}
-  if(!sq){if(!WHEEL_ICON)WHEEL_ICON=wheelIcon();if($('favicon').href!==WHEEL_ICON)$('favicon').href=WHEEL_ICON;return}
+  if(!sq){if($('favicon').href!==WHEEL_ICON)$('favicon').href=WHEEL_ICON;return}
   const g=fav.getContext('2d'),c=wh.width/2,rr=R*wh.width/W;g.clearRect(0,0,64,64);g.save();g.beginPath();g.roundRect(4,4,56,56,10);g.clip();
   if(sp()==='cmyk'){/* black from the selected colour would muddy the icon, so it is drawn with no black */
     const v=vals(S.sel).slice(),[ax,ay]=axes(),img=g.createImageData(56,56),d=img.data;v[3]=0;
     for(let y=0;y<56;y++)for(let x=0;x<56;x++){v[ax]=(x+.5)/56*100;v[ay]=(1-(y+.5)/56)*100;const p=SP.cmyk.to(v),k=(y*56+x)*4;d[k]=p[0]*255;d[k+1]=p[1]*255;d[k+2]=p[2]*255;d[k+3]=255}
     const t=document.createElement('canvas');t.width=t.height=56;t.getContext('2d').putImageData(img,0,0);g.drawImage(t,4,4)}
   else g.drawImage(wh,c-rr,c-rr,2*rr,2*rr,4,4,56,56);g.restore();$('favicon').href=fav.toDataURL('image/png')}
-/* wheel models use one fixed icon, a full-brightness HSB wheel, because the live wheel is often near white or near black */
-let WHEEL_ICON='';
-function wheelIcon(){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),img=g.createImageData(64,64),d=img.data;
-  for(let y=0;y<64;y++)for(let x=0;x<64;x++){const dx=x+.5-32,dy=y+.5-32,r=Math.hypot(dx,dy);if(r>30.5)continue;
-    const p=SP.hsb.to([wrap(Math.atan2(dx,-dy)/rad),Math.min(1,r/30)*100,100]),k=(y*64+x)*4;
-    d[k]=p[0]*255;d[k+1]=p[1]*255;d[k+2]=p[2]*255;d[k+3]=Math.min(1,30.5-r)*255}
-  g.putImageData(img,0,0);return c.toDataURL('image/png')}
+/* wheel models use the fixed favicon.png, a full-brightness HSB wheel, because the live wheel is often near white or near black */
+const WHEEL_ICON=new URL('favicon.png',location.href).href;
 const pos=(h,s)=>{const r=clamp(s,0,1)*R;return[C0+r*Math.sin(h*rad),C0-r*Math.cos(h*rad)]};
 function dotPos(i){const m=sp();if(m==='ok')return pos(H(i),S.cols[i].s);const v=vals(i);
   if(!SP[m].sq)return pos(v[0],v[1]/100);const[ax,ay]=axes(),mx=SP[m].ch[0][1];return[C0-R+v[ax]/mx*2*R,C0+R-v[ay]/mx*2*R]}
@@ -744,7 +740,7 @@ function setRole(i,r,k){
 function renderPal(){
   $('pal').innerHTML=S.cols.map((c,i)=>{const v=col(i),h=hex(v),k=ink(v),cl=!S.R.taper.on&&c.c>maxC(c.l,H(i))+.003;
     return`<div class="col${i===S.sel?' sel':''}" data-i="${i}" tabindex="0" style="background:${h};color:${k}">
-      <div class="acts">${i?`<button class="ib${c.lock?' on':''}" data-a="lock" title="${c.lock?'Unlock (follow rules)':'Lock'}" aria-pressed="${c.lock}">${c.lock?LOCK:UNLOCK}</button>`:''}${i&&S.cols.length>2?`<button class="ib" data-a="del" title="Remove">${XI}</button>`:''}</div>
+      <div class="acts">${i?`<button class="ib${c.lock?' on':''}" data-a="lock" title="${c.lock?'Unlock (L)':'Lock (L)'}" aria-pressed="${c.lock}">${c.lock?LOCK:UNLOCK}</button>`:''}${i&&S.cols.length>2?`<button class="ib" data-a="del" title="Remove">${XI}</button>`:''}</div>
       <div>${ddBtn(roleBadge(i),`class="dd role" data-dd="role" data-i="${i}" title="What this colour is for"`).replace('class="dd" ','')}
       <div class="hx mono">${h.toUpperCase()}</div><div class="meta mono">L${Math.round(c.l*100)} S${Math.round(c.s*100)} H${Math.round(H(i))}${i&&!c.lock&&c.m&&Object.keys(c.m).length?' · custom':''}</div>${cl?'<div class="warn" title="Beyond what sRGB screens can show; displayed as the nearest colour they can.">⚠ beyond sRGB</div>':''}</div></div>`}).join('')+(S.cols.length<10?'<button class="addc" id="addc" title="Add colour" aria-label="Add colour">+</button>':'');
 }
@@ -873,7 +869,7 @@ document.addEventListener('mouseover',e=>{const b=e.target.closest('.info');b?sh
 document.addEventListener('focusin',e=>{const b=e.target.closest('.info');b?showTip(b):hideTip()});
 document.addEventListener('focusout',hideTip);addEventListener('scroll',hideTip,true);
 const INFO_WCAG=info('About the WCAG ratio','<b>WCAG 2 contrast ratio</b>: how far apart the two colours are in brightness, from 1:1 (identical) to 21:1 (black on white). It is the measure accessibility rules and audits use today.<br><br><b>AA</b> 4.5:1, the minimum for body text.<br><b>AAA</b> 7:1, the enhanced level.<br><b>Large</b> 3:1, enough for text 24px and up (19px bold) and for icons, borders and other UI shapes.');
-const INFO_APCA=info('About the APCA score','<b>APCA Lc</b> (lightness contrast): a newer model drafted for WCAG 3. It is closer to how eyes actually see. It knows which colour is the text and which is the background, so light-on-dark and dark-on-light score differently, and it handles dark mode better.<br><br><b>90+</b> any text, even thin and small.<br><b>75</b> body text.<br><b>60</b> large text and UI labels.<br><b>45</b> headlines only.<br><b>Below 45</b> only for borders, dividers and decoration.');
+const INFO_APCA=info('About the APCA score','<b>APCA Lc</b> (lightness contrast): a newer model drafted for WCAG 3. It is closer to how eyes see. It knows which colour is the text and which is the background, so light-on-dark and dark-on-light score differently, and it handles dark mode better.<br><br><b>90+</b> any text, even thin and small.<br><b>75</b> body text.<br><b>60</b> large text and UI labels.<br><b>45</b> headlines only.<br><b>Below 45</b> only for borders, dividers and decoration.');
 const THR={wcag:{tip:'These are the WCAG 2 contrast levels. Below them, text gets hard or impossible to read for people with low vision, colour blindness, older eyes, or anyone on a dim screen in sunlight. Pairs under the chosen level fade out in the matrix.<br><br><b>3:1</b> the floor for large text (24px+, or 19px bold) and for non-text UI: icons, input borders, focus rings, chart lines.<br><b>4.5:1</b> AA, the legal and industry baseline for normal body text. Aim for this for anything people read.<br><b>7:1</b> AAA, the enhanced level for long reading, small text and low-vision users.<br><b>All</b> shows every pair, including ones only fit for decoration.',steps:[[0,'All'],[3,'3:1'],[4.5,'4.5:1'],[7,'7:1']]},
   apca:{tip:'These are the APCA lightness-contrast (Lc) levels, the model drafted for WCAG 3. Lc depends on which colour is the text: light on dark and dark on light score differently, so the matrix reads text ↓ on background →. Pairs under the chosen level fade out.<br><br><b>Lc 30</b> the floor for anything that has to be seen: icons, borders, disabled text, placeholders.<br><b>Lc 45</b> large headlines (about 36px regular or 24px bold) and big UI glyphs.<br><b>Lc 60</b> the minimum for readable content text and UI labels at 16px+.<br><b>Lc 75</b> the preferred level for body text you read in paragraphs.<br><b>All</b> shows every pair, including ones only fit for decoration.',steps:[[0,'All'],[30,'Lc 30'],[45,'Lc 45'],[60,'Lc 60'],[75,'Lc 75']]}};
 
@@ -902,11 +898,11 @@ $('metseg').addEventListener('click',e=>{const v=e.target.dataset.v;if(v)setMetr
 
 /* ---------- export ---------- */
 const FMT={hex:'Hex',css:'CSS hex vars',oklch:'CSS oklch()',swift:'SwiftUI',json:'JSON'};
-function exp(){const h=hexes(),f=S.fmt||'hex',nm=i=>i?S.cols[i].role+(S.cols.filter((c,j)=>j&&j<i&&c.role===S.cols[i].role).length+1):'background';
+function exp(){const h=hexes().map(x=>x.toUpperCase()),f=S.fmt||'hex',nm=i=>i?S.cols[i].role+(S.cols.filter((c,j)=>j&&j<i&&c.role===S.cols[i].role).length+1):'background';
   if(f==='hex')return h.join('\n');
   if(f==='css')return':root {\n'+h.map((x,i)=>`  --${nm(i)}: ${x};`).join('\n')+'\n}';
   if(f==='oklch')return':root {\n'+S.cols.map((c,i)=>`  --${nm(i)}: oklch(${(c.l*100).toFixed(1)}% ${Math.min(chroma(c,i),maxC(c.l,H(i))).toFixed(3)} ${H(i).toFixed(1)});`).join('\n')+'\n}';
-  if(f==='swift')return'extension Color {\n'+S.cols.map((_,i)=>{const v=col(i);return`    static let ${nm(i)} = Color(red: ${v[0].toFixed(3)}, green: ${v[1].toFixed(3)}, blue: ${v[2].toFixed(3)}) // ${hex(v)}`}).join('\n')+'\n}';
+  if(f==='swift')return'extension Color {\n'+S.cols.map((_,i)=>{const v=col(i);return`    static let ${nm(i)} = Color(red: ${v[0].toFixed(3)}, green: ${v[1].toFixed(3)}, blue: ${v[2].toFixed(3)}) // ${hex(v).toUpperCase()}`}).join('\n')+'\n}';
   return JSON.stringify(Object.fromEntries(h.map((x,i)=>[nm(i),x])),null,2)}
 $('fmt').onclick=e=>openMenu(e.currentTarget,Object.entries(FMT).map(([v,label])=>({v,label})),S.fmt||'hex',v=>{S.fmt=v;render()});$('cpo').onclick=()=>copy(exp());
 
@@ -924,7 +920,11 @@ $('save').onclick=()=>{saved.unshift(hexes());saved=saved.slice(0,60);storeSaved
 /* ---------- controls ---------- */
 $('gen').onclick=generate;
 /* back to the starter palette and default settings; saved palettes and history stay. One undo step. */
-$('reset').onclick=()=>{push();const n=undo.length;S=JSON.parse(JSON.stringify(DEF));render();record();undo.length=n;recordRules('Reset to defaults');toast('Reset. ⌘Z brings it back')};
+/* shortcut labels follow the platform: ⌘ on Apple devices, Ctrl elsewhere */
+const MAC=/mac|iphone|ipad/i.test(navigator.userAgentData?.platform||navigator.platform||navigator.userAgent);
+const KEY=MAC?{undo:'⌘Z',redo:'⇧⌘Z'}:{undo:'Ctrl+Z',redo:'Ctrl+Shift+Z'};
+document.querySelectorAll('[data-keys]').forEach(b=>b.title=`${b.dataset.keys==='undo'?'Undo':'Redo'} (${KEY[b.dataset.keys]})`);
+$('reset').onclick=()=>{push();const n=undo.length;S=JSON.parse(JSON.stringify(DEF));render();record();undo.length=n;recordRules('Reset to defaults');toast(`Reset. ${KEY.undo} brings it back`)};
 $('undo').onclick=()=>{if(!undo.length)return;redo.push(JSON.stringify(S));S=JSON.parse(undo.pop());lastR=JSON.stringify(S.R);render();renderRHist()};
 $('redo').onclick=()=>{if(!redo.length)return;undo.push(JSON.stringify(S));S=JSON.parse(redo.pop());lastR=JSON.stringify(S.R);render();renderRHist()};
 $('bgseg').addEventListener('click',e=>{const b=e.target.dataset.b;if(!b)return;S.bg=b;

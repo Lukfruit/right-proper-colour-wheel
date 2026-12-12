@@ -4,7 +4,7 @@
 
 Live tool: https://lukfruit.github.io/right-proper-colour-wheel/
 Source: https://github.com/Lukfruit/right-proper-colour-wheel
-Runs entirely in the browser. No account, no tracking, no server. Settings, history and saved palettes stay in the browser's localStorage.
+It runs in the browser and needs no account. Settings, history and saved palettes are kept in the browser's localStorage.
 
 ## What it does
 
