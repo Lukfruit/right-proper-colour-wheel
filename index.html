@@ -745,37 +745,25 @@ function load(hs){push();const p=hs.map(fromHex).filter(Boolean);S.baseH=p[0].h;
   render();toast('Loaded with colours locked')}
 
 /* ---------- composed preview: every colour in its role ---------- */
-/* each preset: [title, tabs, body, link, action, secondary] */
-const COPY=[
-  ['This is a title.',['Tab','Another tab','One more'],'This is body text. It can be short.','This is a link.','Primary action','Secondary'],
-  ['A heading goes here.',['Here','There','Elsewhere'],'Body copy sits under it, says what needs saying, then stops.','Links look like this.','Do the thing','Maybe later'],
-  ['Big words, few of them.',['Overview','Details','Settings'],'Smaller words explain the big ones. Most people read this part second, if at all.','Read more, if you must.','Continue','Go back'],
-  ['Titles want attention.',['Today','This week','All time'],'Body text just wants to be read. Give it room and enough contrast and it will be.','A link wants a click.','Click me','Not me'],
-  ['This line is the loudest.',['Loud','Quiet','Muted'],'This one is calmer. It uses the second text colour, so it can step back a little.','This one is the accent.','Act now','Act later'],
-  ['Something worth reading.',['Inbox','Sent','Drafts'],'A sentence or two to back it up. Nobody scrolls for the body.','Follow this somewhere.','Save','Discard'],
-  ['Hello, I’m a headline.',['Me','You','Them'],'And I’m the paragraph that follows. We get along, mostly.','I’m the link, I go places.','Say hello','Wave'],
-  ['Here is the main point.',['Point','Counterpoint','Footnote'],'Here is the bit that explains it, in plain words, at a size you can read.','Here is where to learn more.','Got it','Explain again'],
-  ['Short title. Shorter tabs.',['A','B','C'],'Body text doesn’t have to be clever. It has to be readable.','This goes nowhere, honestly.','Confirm','Cancel'],
-  ['Welcome to the preview.',['Look','Compare','Decide'],'Everything here is painted in your palette, each colour in its role.','Nothing here is real.','Start','Skip'],
-  ['One title per screen.',['First','Second','Third'],'Then a little text. Then, usually, a button.','Or a link, like this one.','Press here','Or here'],
-  ['Read this first.',['Now','Next','Never'],'Then read this, if the first part made you curious.','Then maybe this.','Proceed','Hold on']];
+/* sentences "generate more" appends to the body, in order */
+const MORE=['This is more body text.','It keeps going, one sentence at a time.','Long paragraphs are where low contrast starts to hurt.','Reading this should still feel easy.','If your eyes are working hard, the text colour is too close to the background.','This sentence is here to make the paragraph longer.','So is this one.','Body text does most of the work on a page, so it gets the most careful colour.','Notice how the second text colour feels next to the first.','This line wraps if the paragraph gets wide enough.','Nobody reads this much body text, but some people do.','Those people deserve good contrast too.','This is the point where a real page would add a heading.','It would not end with a sentence about headings.','Still here? The text is probably fine.'];
 function renderMock(){
   const v=S.cols.map((_,i)=>col(i)),h=v.map(hex),idx=r=>S.cols.map((c,i)=>i).filter(i=>i&&S.cols[i].role===r);
   const best=on=>h[v.map((x,i)=>[wcag(x,v[on]),i]).filter(([,i])=>i!==on).sort((a,b)=>b[0]-a[0])[0][1]];
   const T=idx('text'),N=idx('tone'),A=idx('accent'),bg=h[0];
   const t1=T.length?h[T[0]]:best(0),t2=T.length>1?h[T[1]]:t1,acc=A.length?A[0]:N.length?N[N.length-1]:T[0]??1;
-  const [title,tabs,body,link,act,sec]=COPY[(S.copy|0)%COPY.length];
+  const more=Array.from({length:S.more|0},(_,k)=>MORE[k%MORE.length]).join(' ');
   const cards=(N.length?N:[0]).slice(0,4).map((i,k)=>`<div style="background:${h[i]};color:${best(i)};${i===0?`box-shadow:inset 0 0 0 1px ${t1}`:''}"><small>This is a card on ${roleLabel(i)}</small><b>${['1,284','36','92%','48'][k]}</b><i style="background:${h[acc]};width:${[72,45,92,30][k]}%"></i></div>`).join('');
   $('mock').style.background=bg;$('mock').style.color=t1;
-  $('mock').innerHTML=`<div class="mnav"><span class="logo" style="background:${h[acc]}"></span><b>Logo</b>${tabs.map((t,k)=>k?`<a style="color:${t2}">${t}</a>`:`<a style="color:${h[acc]};border-color:${h[acc]}">${t}</a>`).join('')}</div>
-    <h3>${title}</h3><p style="color:${t2}">${body} <a style="color:${h[acc]}">${link}</a></p>
-    <span class="b" style="background:${h[acc]};color:${best(acc)}">${act}</span><span class="b b2" style="color:${t1};border-color:${t1}">${sec}</span>
+  $('mock').innerHTML=`<div class="mnav"><span class="logo" style="background:${h[acc]}"></span><b>Logo</b><a style="color:${h[acc]};border-color:${h[acc]}">Tab</a><a style="color:${t2}">Another tab</a></div>
+    <h3>This is a title.</h3><p style="color:${t2}"><a style="color:${h[acc]}">This is a link.</a> This is body text. It can be short.${more?' '+more:''}</p>
+    <span class="b" style="background:${h[acc]};color:${best(acc)}">Action</span><span class="b b2" style="color:${t1};border-color:${t1}">Secondary</span>
     <p class="more" style="color:${t2}">or you can <a href="#" data-a="more" style="color:${h[acc]}">generate more</a></p>
     <div class="mcards">${cards}</div>
     <div class="mchips">${S.cols.map((c,i)=>i?`<span style="background:${h[i]};color:${best(i)}">${roleLabel(i)} ${h[i].toUpperCase()}</span>`:'').join('')}</div>`;
 }
 $('mock').addEventListener('click',e=>{if(!e.target.closest('[data-a=more]'))return;e.preventDefault();
-  let n;do n=Math.floor(Math.random()*COPY.length);while(n===(S.copy|0)%COPY.length);S.copy=n;renderMock();persist()});
+  S.more=(S.more|0)+1;renderMock();persist()});
 
 /* ---------- contrast ---------- */
 const info=(label,html)=>`<button class="info" type="button" aria-label="${label}">i<span class="tip" role="tooltip">${html}</span></button>`;
