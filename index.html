@@ -155,6 +155,7 @@ main{max-width:1320px;margin:0 auto;padding:24px}
 .mock .b{display:inline-block;padding:9px 16px;border-radius:8px;font-weight:600;font-size:14px;margin:0 8px 0 0}
 .mock .b2{background:transparent;border:1.5px solid}
 .mock [data-a=more]{cursor:pointer}
+.mock h4{font-size:18px;line-height:1.2;margin:22px 0 8px;font-weight:650;letter-spacing:-.01em}
 .mcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:20px}
 .mcards div{border-radius:10px;padding:14px}
 .mcards small{display:block;font-size:12px}
@@ -751,11 +752,17 @@ function renderMock(){
   const best=on=>h[v.map((x,i)=>[wcag(x,v[on]),i]).filter(([,i])=>i!==on).sort((a,b)=>b[0]-a[0])[0][1]];
   const T=idx('text'),N=idx('tone'),A=idx('accent'),bg=h[0];
   const t1=T.length?h[T[0]]:best(0),t2=T.length>1?h[T[1]]:t1,acc=A.length?A[0]:N.length?N[N.length-1]:T[0]??1;
-  const more=Array.from({length:S.more|0},(_,k)=>MORE[k%MORE.length]).join(' ');
+  /* each pass through MORE starts a new paragraph; from the third pass on, a heading goes above it */
+  const n=S.more|0,paras=[['This is body text. It can be short.']];let heads=[''];
+  for(let k=0;k<n;k++){const L=Math.floor(k/MORE.length),j=k%MORE.length;
+    if(L&&!j){heads.push(L>=2?'This is a heading.':'');paras.push(['This is a new paragraph.']);continue}
+    paras[paras.length-1].push(MORE[j])}
+  const gm=`Or you can <a href="#" data-a="more" style="color:${h[acc]}">generate more</a>.`;
+  const bodyHtml=paras.map((p,i)=>`${heads[i]?`<h4>${heads[i]}</h4>`:''}<p style="color:${t2}">${i?'':`<a style="color:${h[acc]}">This is a link.</a> `}${p.join(' ')}${i===paras.length-1?' '+gm:''}</p>`).join('');
   const cards=(N.length?N:[0]).slice(0,4).map((i,k)=>`<div style="background:${h[i]};color:${best(i)};${i===0?`box-shadow:inset 0 0 0 1px ${t1}`:''}"><small>This is a card on ${roleLabel(i)}</small><b>${['1,284','36','92%','48'][k]}</b><i style="background:${h[acc]};width:${[72,45,92,30][k]}%"></i></div>`).join('');
   $('mock').style.background=bg;$('mock').style.color=t1;
   $('mock').innerHTML=`<div class="mnav"><span class="logo" style="background:${h[acc]}"></span><b>Logo</b><a style="color:${h[acc]};border-color:${h[acc]}">Tab</a><a style="color:${t2}">Another tab</a></div>
-    <h3>This is a title.</h3><p style="color:${t2}"><a style="color:${h[acc]}">This is a link.</a> This is body text. It can be short.${more?' '+more:''} Or you can <a href="#" data-a="more" style="color:${h[acc]}">generate more</a>.</p>
+    <h3>This is a title.</h3>${bodyHtml}
     <span class="b" style="background:${h[acc]};color:${best(acc)}">Action</span><span class="b b2" style="color:${t1};border-color:${t1}">Secondary</span>
     <div class="mcards">${cards}</div>
     <div class="mchips">${S.cols.map((c,i)=>i?`<span style="background:${h[i]};color:${best(i)}">${roleLabel(i)} ${h[i].toUpperCase()}</span>`:'').join('')}</div>`;
