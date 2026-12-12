@@ -1,6 +1,6 @@
 # Right Proper Colour Wheel
 
-A colour palette generator where every colour has a job: background, tones, text or accent. Most generators give every colour the same brightness and saturation, which leaves you with a set of colours that do not work as a background and text. This one fits each colour's lightness and saturation to its role.
+A colour palette generator. Most generators give every colour the same brightness and saturation, which leaves you with a set of colours that do not work as a background and text. This one fits each colour's lightness and saturation to its role.
 
 **Use it:** https://lukfruit.github.io/right-proper-colour-wheel/
 
