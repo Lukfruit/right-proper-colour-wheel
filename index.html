@@ -722,7 +722,7 @@ function renderEd(){
   $('tl').textContent=tag('l',R.contrast.on);$('ts').textContent=tag('s',R.roles.on||R.vibe.on);$('th').textContent=tag('h',R.harmony.on);
   if(document.activeElement!==$('hex'))$('hex').value=hex(col(i)).toUpperCase();
   const mine=['h','s','l'].filter(d=>own(c,d)),NAME={h:'hue',s:'saturation',l:'lightness'};
-  $('note').innerHTML=i===0?'The background drives every unlocked colour.':c.lock?'Locked: frozen exactly, ignores the rules and rotation. Unlock to re-link it.':mine.length?`Custom ${mine.map(d=>NAME[d]).join(', ')}: the rules leave ${mine.length>1?'these':'this'} alone; the colour still rotates with the set. <button id="reset" style="height:26px;padding:0 10px;margin-left:6px">Reset to rules</button>`:'Dragging or editing a slider makes that value custom; the rest stays rule-driven.';
+  $('note').innerHTML=i===0?'The background drives every unlocked colour.':c.lock?'Locked: frozen exactly, ignores the rules and rotation. Unlock to re-link it.':mine.length?`Custom ${mine.map(d=>NAME[d]).join(', ')}: the rules leave ${mine.length>1?'these':'this'} alone; the colour still rotates with the set. <button id="torules" style="height:26px;padding:0 10px;margin-left:6px">Reset to rules</button>`:'Dragging or editing a slider makes that value custom; the rest stays rule-driven.';
 }
 const DIM={sl:'l',ss:'s',sh:'h'};
 ['sl','ss','sh'].forEach(id=>{const el=$(id);
@@ -737,7 +737,7 @@ const DIM={sl:'l',ss:'s',sh:'h'};
 $('hex').addEventListener('change',()=>{const o=fromHex($('hex').value);if(!o){toast('Not a hex colour');renderEd();return}
   push();const i=S.sel,c=S.cols[i];markOwn(i,'h','s','l');c.l=o.l;c.c=o.c;c.s=Math.min(1,o.c/Math.max(maxC(o.l,o.h),1e-4));
   if(i===0)rotate(o.h-S.baseH);else c.o=wrap(o.h-S.baseH);render()});
-$('note').addEventListener('click',e=>{if(e.target.id!=='reset')return;push();delete S.cols[S.sel].m;render()});
+$('note').addEventListener('click',e=>{if(e.target.id!=="torules")return;push();delete S.cols[S.sel].m;render()});
 $('cp').onclick=()=>copy(hex(col(S.sel)).toUpperCase());
 $('paste').onclick=()=>{const f=$('imp');f.style.display=f.style.display==='none'?'block':'none';f.focus()};
 $('imp').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const hs=e.target.value.match(/#?[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi)||[];if(hs.length<2){toast('Need at least two hex colours');return}load(hs);e.target.value='';e.target.style.display='none'});
