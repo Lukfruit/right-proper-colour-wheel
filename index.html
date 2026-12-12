@@ -756,9 +756,8 @@ function renderMock(){
   const cards=(N.length?N:[0]).slice(0,4).map((i,k)=>`<div style="background:${h[i]};color:${best(i)};${i===0?`box-shadow:inset 0 0 0 1px ${t1}`:''}"><small>This is a card on ${roleLabel(i)}</small><b>${['1,284','36','92%','48'][k]}</b><i style="background:${h[acc]};width:${[72,45,92,30][k]}%"></i></div>`).join('');
   $('mock').style.background=bg;$('mock').style.color=t1;
   $('mock').innerHTML=`<div class="mnav"><span class="logo" style="background:${h[acc]}"></span><b>Logo</b><a style="color:${h[acc]};border-color:${h[acc]}">Tab</a><a style="color:${t2}">Another tab</a></div>
-    <h3>This is a title.</h3><p style="color:${t2}"><a style="color:${h[acc]}">This is a link.</a> This is body text. It can be short.${more?' '+more:''}</p>
+    <h3>This is a title.</h3><p style="color:${t2}"><a style="color:${h[acc]}">This is a link.</a> This is body text. It can be short.${more?' '+more:''} Or you can <a href="#" data-a="more" style="color:${h[acc]}">generate more</a>.</p>
     <span class="b" style="background:${h[acc]};color:${best(acc)}">Action</span><span class="b b2" style="color:${t1};border-color:${t1}">Secondary</span>
-    <p class="more" style="color:${t2}">or you can <a href="#" data-a="more" style="color:${h[acc]}">generate more</a></p>
     <div class="mcards">${cards}</div>
     <div class="mchips">${S.cols.map((c,i)=>i?`<span style="background:${h[i]};color:${best(i)}">${roleLabel(i)} ${h[i].toUpperCase()}</span>`:'').join('')}</div>`;
 }
