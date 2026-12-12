@@ -768,7 +768,9 @@ function renderMock(){
     for(let j=0;j<seq.length&&k<n;j++,k++){paras[L].push(seq[j]);const r=hash01(k);
       if(r<.12)paras[L].push(`<a style="color:${h[acc]}">${LINKS[Math.floor(r/.12*LINKS.length)]}</a>`)}}
   $('mockreset').disabled=!n;
-  const gm=`Or you can generate more by <a href="#" data-a="more" style="color:${h[acc]}">clicking here</a> or pressing G.`;
+  /* the click hint belongs to the short text and comes back with Reset text; the G hint goes for good once G has been used */
+  const ln=t=>`<a href="#" data-a="more" style="color:${h[acc]}">${t}</a>`,usedG=localStorage.getItem('cw-g')==='1';
+  const gm=`Or you can ${n?ln('generate more'):'generate more by '+ln('clicking here')}${usedG?'':n?' or press G':' or pressing G'}.`;
   const bodyHtml=paras.map((p,i)=>`${heads[i]?`<h4>${heads[i]}</h4>`:''}<p style="color:${t2}">${i?'':`<a style="color:${h[acc]}">This is a link.</a> `}${p.join(' ')}${i===paras.length-1?' '+gm:''}</p>`).join('');
   const cards=(N.length?N:[0]).slice(0,4).map((i,k)=>`<div style="background:${h[i]};color:${best(i)};${i===0?`box-shadow:inset 0 0 0 1px ${t1}`:''}"><small>This is a card on ${roleLabel(i)}</small><b>${['1,284','36','92%','48'][k]}</b><i style="background:${h[acc]};width:${[72,45,92,30][k]}%"></i></div>`).join('');
   $('mock').style.background=bg;$('mock').style.color=t1;
@@ -882,7 +884,7 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textar
   else if(!fs&&(e.key==='h'||e.key==='H')&&!e.metaKey&&!e.ctrlKey)togglePanel()
   else if(e.code==='Space'&&(fs||!e.target.matches('button,[tabindex]'))){e.preventDefault();generate()}
   else if(!fs&&(e.key==='f'||e.key==='F')&&!e.metaKey&&!e.ctrlKey){openFS()}
-  else if(!fs&&(e.key==='g'||e.key==='G')&&!e.metaKey&&!e.ctrlKey&&!e.altKey)moreText()
+  else if(!fs&&(e.key==='g'||e.key==='G')&&!e.metaKey&&!e.ctrlKey&&!e.altKey){try{localStorage.setItem('cw-g','1')}catch(_){}moreText()}
   else if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}
   else if(e.ctrlKey&&!e.metaKey&&e.key.toLowerCase()==='y'){e.preventDefault();$('redo').click()}
   else if((e.key==='l'||e.key==='L')&&S.sel){push();S.cols[S.sel].lock=!S.cols[S.sel].lock;render()}});
