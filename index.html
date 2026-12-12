@@ -592,7 +592,11 @@ function brand(){const sq=!!spDef().sq,t='Right Proper Colour '+(sq?'Square':'Wh
   if(document.title!==t){document.title=t;$('apptitle').textContent=t}
   if(!sq){if(!WHEEL_ICON)WHEEL_ICON=wheelIcon();if($('favicon').href!==WHEEL_ICON)$('favicon').href=WHEEL_ICON;return}
   const g=fav.getContext('2d'),c=wh.width/2,rr=R*wh.width/W;g.clearRect(0,0,64,64);g.save();g.beginPath();g.roundRect(4,4,56,56,10);g.clip();
-  g.drawImage(wh,c-rr,c-rr,2*rr,2*rr,4,4,56,56);g.restore();$('favicon').href=fav.toDataURL('image/png')}
+  if(sp()==='cmyk'){/* black from the selected colour would muddy the icon, so it is drawn with no black */
+    const v=vals(S.sel).slice(),[ax,ay]=axes(),img=g.createImageData(56,56),d=img.data;v[3]=0;
+    for(let y=0;y<56;y++)for(let x=0;x<56;x++){v[ax]=(x+.5)/56*100;v[ay]=(1-(y+.5)/56)*100;const p=SP.cmyk.to(v),k=(y*56+x)*4;d[k]=p[0]*255;d[k+1]=p[1]*255;d[k+2]=p[2]*255;d[k+3]=255}
+    const t=document.createElement('canvas');t.width=t.height=56;t.getContext('2d').putImageData(img,0,0);g.drawImage(t,4,4)}
+  else g.drawImage(wh,c-rr,c-rr,2*rr,2*rr,4,4,56,56);g.restore();$('favicon').href=fav.toDataURL('image/png')}
 /* wheel models use one fixed icon, a full-brightness HSB wheel, because the live wheel is often near white or near black */
 let WHEEL_ICON='';
 function wheelIcon(){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),img=g.createImageData(64,64),d=img.data;
