@@ -781,7 +781,7 @@ function renderEd(){
   $('tl').textContent=tag('l',R.contrast.on);$('ts').textContent=tag('s',R.roles.on||R.vibe.on);$('th').textContent=tag('h',R.harmony.on);
   if(document.activeElement!==$('hex'))$('hex').value=hex(col(i)).toUpperCase();
   const mineD=['h','s','l'].filter(d=>mine(c,d)),NAME={h:'hue',s:'saturation',l:'lightness'};
-  $('note').innerHTML=i&&(c.lock||mineD.length)?'<button id="torules" style="height:26px;padding:0 10px">Unlock the current colour</button>':'';
+  $('note').innerHTML=i&&(c.lock||mineD.length)?'<button id="torules" style="height:26px;padding:0 10px">Unlock the colour and follow the rules</button>':'';
 }
 const DIM={sl:'l',ss:'s',sh:'h'};
 ['sl','ss','sh'].forEach(id=>{const el=$(id);
