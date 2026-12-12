@@ -748,6 +748,9 @@ function load(hs){push();const p=hs.map(fromHex).filter(Boolean);S.baseH=p[0].h;
 /* ---------- composed preview: every colour in its role ---------- */
 /* sentences "generate more" appends to the body, in order */
 const MORE=['This is more body text.','It keeps going, one sentence at a time.','Long paragraphs are where low contrast starts to hurt.','Reading this should still feel easy.','If your eyes are working hard, the text colour is too close to the background.','This sentence is here to make the paragraph longer.','So is this one.','Body text does most of the work on a page, so it gets the most careful colour.','Notice how the second text colour feels next to the first.','This line wraps if the paragraph gets wide enough.','Nobody reads this much body text, but some people do.','Those people deserve good contrast too.','This is the point where a real page would add a heading.','It would not end with a sentence about headings.','Still here? The text is probably fine.'];
+/* about one generated sentence in eight is followed by a placeholder link; hashed by sentence number so a reload keeps them */
+const LINKS=['This is a random link.','Here’s another link.','This link goes nowhere.','Links can show up anywhere.','Surprise, a link.','This one is a link too.','Learn more.','See also.','Read the docs, maybe.','A link, just to check the accent.','Click me, I dare you.','This could be a footnote.'];
+const hash01=k=>{let x=(k+1)*2654435761>>>0;x=Math.imul(x^x>>>16,0x45d9f3b)>>>0;x=Math.imul(x^x>>>16,0x45d9f3b)>>>0;return((x^x>>>16)>>>0)/4294967296};
 /* sentence pairs that only make sense together stay as one unit when shuffled */
 const MORE_UNITS=[[0],[1],[2],[3],[4],[5,6],[7],[8],[9],[10,11],[12,13],[14]];
 function morePass(L){if(!L)return MORE;
@@ -762,7 +765,8 @@ function renderMock(){
   /* each pass is a paragraph: the first in order, later ones shuffled (seeded by pass, so a reload shows the same text); a heading tops passes 3, 5, 7… */
   const n=S.more|0,paras=[['This is body text. It can be short.']],heads=[''];
   for(let k=0,L=0;k<n;L++){const seq=morePass(L);if(L){heads.push(L%2===0?'This is a heading.':'');paras.push([])}
-    for(let j=0;j<seq.length&&k<n;j++,k++)paras[L].push(seq[j])}
+    for(let j=0;j<seq.length&&k<n;j++,k++){paras[L].push(seq[j]);const r=hash01(k);
+      if(r<.12)paras[L].push(`<a style="color:${h[acc]}">${LINKS[Math.floor(r/.12*LINKS.length)]}</a>`)}}
   $('mockreset').disabled=!n;
   const gm=`Or you can generate more by <a href="#" data-a="more" style="color:${h[acc]}">clicking here</a> or pressing G.`;
   const bodyHtml=paras.map((p,i)=>`${heads[i]?`<h4>${heads[i]}</h4>`:''}<p style="color:${t2}">${i?'':`<a style="color:${h[acc]}">This is a link.</a> `}${p.join(' ')}${i===paras.length-1?' '+gm:''}</p>`).join('');
