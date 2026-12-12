@@ -572,7 +572,7 @@ const sp=()=>SP[S.space]?S.space:'ok',spDef=()=>SP[sp()];
 /* square models plot two channels; the third (and black, in CMYK) comes from the selected colour */
 const fixOf=()=>S.fix&&S.fix[sp()]!==undefined?S.fix[sp()]:2;
 const axes=()=>[0,1,2].filter(k=>k!==fixOf());
-/* the selected colour's model values are kept while it is being edited, so hue doesn't snap when saturation reaches 0 */
+/* the selected colour's model values are kept while it is being edited and after, until the colour changes some other way, so the dot stays where it was dropped and hue doesn't snap when saturation reaches 0 */
 let edc=null;
 function vals(i){const h=hex(col(i));if(i===S.sel&&edc&&edc.i===i&&edc.sp===sp()&&(edc.pending||edc.hex===h))return edc.v;
   const v=spDef().from(col(i));if(i===S.sel)edc={i,sp:sp(),hex:h,v};return v}
@@ -677,7 +677,7 @@ function infoHover(e){const b=$('whinfo').querySelector('.info');if(!b)return;co
   if(on!==b.classList.contains('hov')){b.classList.toggle('hov',on);on?showTip(b):hideTip()}}
 ov.addEventListener('pointermove',infoHover);ov.addEventListener('pointerleave',e=>{const b=$('whinfo').querySelector('.info.hov');if(b){b.classList.remove('hov');hideTip()}});
 ov.addEventListener('pointerdown',()=>{const b=$('whinfo').querySelector('.info.hov');if(b){b.classList.remove('hov');hideTip()}});
-const up=()=>{if(drag){const was=drag.rule;drag=null;edc=null;if(was)recordRules();ov.classList.remove('drag');render()}};
+const up=()=>{if(drag){const was=drag.rule;drag=null;if(was)recordRules();ov.classList.remove('drag');render()}};
 ov.addEventListener('pointerup',up);ov.addEventListener('pointercancel',up);
 
 /* ---------- dropdown: one floating menu shared by every trigger ---------- */
@@ -855,7 +855,7 @@ $('fixseg').addEventListener('click',e=>{const v=e.target.dataset.v;if(v===undef
 $('ed2').addEventListener('pointerdown',e=>{if(e.target.matches('input')){push();vals(S.sel)}});
 $('ed2').addEventListener('keydown',e=>{if(e.target.matches('input')&&!e.repeat&&e.key.startsWith('Arrow'))push()});
 $('ed2').addEventListener('input',e=>{const el=e.target,k=+el.dataset.k,v=vals(S.sel).slice();v[k]=+el.value;setVals(S.sel,v);frame()});
-$('ed2').addEventListener('change',()=>{edc=null;render()});
+$('ed2').addEventListener('change',()=>render());
 /* one button releases the colour back to the rules: it clears the lock and any custom values */
 $('note').addEventListener('click',e=>{if(e.target.id!=="torules")return;push();const c=S.cols[S.sel];delete c.m;c.lock=false;render()});
 $('cp').onclick=()=>copy(hex(col(S.sel)).toUpperCase());
