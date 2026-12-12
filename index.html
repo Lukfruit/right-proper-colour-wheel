@@ -780,7 +780,7 @@ function renderEd(){
   $('tl').textContent=tag('l',R.contrast.on);$('ts').textContent=tag('s',R.roles.on||R.vibe.on);$('th').textContent=tag('h',R.harmony.on);
   if(document.activeElement!==$('hex'))$('hex').value=hex(col(i)).toUpperCase();
   const mineD=['h','s','l'].filter(d=>mine(c,d)),NAME={h:'hue',s:'saturation',l:'lightness'};
-  $('note').innerHTML=i===0?'The background drives every unlocked colour.':c.lock?'Locked: frozen exactly, ignores the rules and rotation. Unlock to re-link it.':mineD.length?`Custom ${mineD.map(d=>NAME[d]).join(', ')}: the rules leave ${mineD.length>1?'these':'this'} alone; the colour still rotates with the set. <button id="torules" style="height:26px;padding:0 10px;margin-left:6px">Reset to rules</button>`:'Dragging or editing a slider makes that value custom; the rest stays rule-driven.';
+  $('note').innerHTML=i===0?'':c.lock?'Locked: frozen exactly, ignores the rules and rotation. Unlock to re-link it.':mineD.length?`Custom ${mineD.map(d=>NAME[d]).join(', ')}: the rules leave ${mineD.length>1?'these':'this'} alone; the colour still rotates with the set. <button id="torules" style="height:26px;padding:0 10px;margin-left:6px">Reset to rules</button>`:'Dragging or editing a slider makes that value custom; the rest stays rule-driven.';
 }
 const DIM={sl:'l',ss:'s',sh:'h'};
 ['sl','ss','sh'].forEach(id=>{const el=$(id);
