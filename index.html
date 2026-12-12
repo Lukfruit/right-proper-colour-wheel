@@ -207,7 +207,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;bac
 .sw[aria-checked=true]{background:var(--t1);border-color:var(--t1)}
 .sw[aria-checked=true]::after{left:18px;background:var(--bg)}
 .freerow{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;min-height:32px}.freerow b{font-weight:600}
-#fixrow{display:flex;align-items:center;gap:8px}.freerow .free{margin-left:auto;display:flex;align-items:center;gap:10px;cursor:pointer}
+#fixrow{display:flex;align-items:center;gap:8px}#whinfo .info{margin-left:0}
+.freerow kbd{font:11px ui-monospace,monospace;color:var(--t2);padding:1px 5px;border:1px solid var(--ln);border-radius:4px;margin-left:-4px}.freerow .free{margin-left:auto;display:flex;align-items:center;gap:10px;cursor:pointer}
 .hand{font-size:12px;color:var(--t1);margin:8px 0 0 46px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.hand button{height:26px;padding:0 10px}
 .rp .dd{height:28px;padding:0 10px;font-size:12.5px;grid-column:span 2}
 .rp .metsw{grid-column:span 2;justify-self:start}
@@ -271,8 +272,7 @@ pre{background:var(--s1);border:1px solid var(--ln);border-radius:9px;padding:14
   <div class="top">
     <div>
       <div class="wheel"><canvas id="wh"></canvas><canvas id="ov" aria-label="Colour wheel"></canvas></div>
-      <div class="freerow"><span id="fixrow" hidden><span class="lbl" id="fixlbl"></span><div class="seg" id="fixseg"></div></span><label class="free"><button class="sw" role="switch" id="freesw" aria-checked="false" aria-label="Free move"></button><b>Free move</b></label></div>
-      <div class="hint" id="whint"></div>
+      <div class="freerow"><span id="fixrow" hidden><span class="lbl" id="fixlbl"></span><div class="seg" id="fixseg"></div></span><span id="whinfo"></span><label class="free"><button class="sw" role="switch" id="freesw" aria-checked="false" aria-label="Free move"></button><b>Free move</b><kbd id="freekey"></kbd></label></div>
       <div class="rules" id="rharm"></div>
       <div class="flt" style="margin:22px 0 0"><span class="lbl" style="margin-right:4px">Model</span><div class="seg" id="spseg"></div></div>
       <div class="ed" id="ed2" hidden></div>
@@ -645,7 +645,7 @@ function ruleDrag(p,x,y){const i=drag.i,c=S.cols[i],R=S.R,f=HARMONY[R.harmony.mo
   if(!R.roles.on&&!R.vibe.on&&!own(c,'s'))setS(c,i,m==='ok'?p.s:Math.min(1,tc.c/Math.max(maxC(tc.l,tc.h),1e-4)));
   if(m!=='ok'&&!R.contrast.on&&!own(c,'l'))c.l=tc.l}
 const R0=()=>R;
-function renderFree(){const el=$('freesw');el.setAttribute('aria-checked',freeOn());el.closest('.free').title=`Drag one colour off the rules. Or hold ${MAC?'⌥':'Alt'} while dragging.`}
+function renderFree(){const el=$('freesw');el.setAttribute('aria-checked',freeOn());el.closest('.free').title=`Drag one colour off the rules. Or hold ${MAC?'⌥':'Alt'} while dragging.`;$('freekey').textContent=MAC?'⌥':'Alt'}
 $('freesw').onclick=()=>{S.free=!S.free;renderFree();persist()};
 addEventListener('keydown',e=>{if(e.key==='Alt'&&!altHeld){altHeld=true;renderFree()}});
 addEventListener('keyup',e=>{if(e.key==='Alt'){altHeld=false;renderFree()}});
@@ -834,9 +834,10 @@ $('hex').addEventListener('change',()=>{const o=fromHex($('hex').value);if(!o){t
 function renderSpace(){const m=sp(),D=SP[m],i=S.sel;
   $('spseg').innerHTML=Object.entries(SP).map(([k,x])=>`<button data-v="${k}" class="${k===m?'on':''}">${x.name}</button>`).join('');
   $('ed1').hidden=m!=='ok';$('ed2').hidden=m==='ok';$('fixrow').hidden=!D.sq;
-  $('whint').textContent=m==='ok'?'Drawn at the selected colour’s lightness. Distance from centre = saturation (edge = most that hue can reach). Drag empty space or any dot to turn the set; with Free move, a dot moves on its own.'
+  const hintTxt=m==='ok'?'Drawn at the selected colour’s lightness. Distance from centre = saturation (edge = most that hue can reach). Drag empty space or any dot to turn the set; with Free move, a dot moves on its own.'
     :D.sq?`${D.ch[axes()[0]][0]} runs left to right, ${D.ch[axes()[1]][0].toLowerCase()} bottom to top, with the other channel${m==='cmyk'?'s':''} taken from the selected colour. Dragging a dot moves it as far as the rules allow; with Free move it goes exactly where you drop it. The rules still work in OKLCH underneath.`
     :`Classic ${D.name} wheel, drawn at the selected colour’s ${D.ch[2][0].toLowerCase()}. Distance from centre = ${D.name} saturation. Notice how its hues differ in lightness. Drag empty space or any dot to turn the set; with Free move, a dot moves on its own.`;
+  if($('whinfo').dataset.t!==hintTxt){$('whinfo').dataset.t=hintTxt;$('whinfo').innerHTML=info('About this '+(D.sq?'square':'wheel'),hintTxt)}
   if(D.sq){$('fixlbl').textContent=m==='cmyk'?'Fixed (plus black)':'Fixed';$('fixseg').innerHTML=[0,1,2].map(k=>`<button data-v="${k}" class="${k===fixOf()?'on':''}">${D.ch[k][0]}</button>`).join('')}
   if(m==='ok')return;const v=vals(i);
   if(!$('ed2').dataset.sp||$('ed2').dataset.sp!==m){$('ed2').dataset.sp=m;
